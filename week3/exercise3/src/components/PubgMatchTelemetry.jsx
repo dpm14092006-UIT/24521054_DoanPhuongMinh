@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import { fetchKraftonPubgTelemetry } from '../services/pubgTelemetry.js';
+import './PubgMatchTelemetry.css';
 
 export function PubgMatchTelemetry({ squadId = 'te' }) {
   const [view, setView] = useState({
@@ -7,7 +8,9 @@ export function PubgMatchTelemetry({ squadId = 'te' }) {
     data: null,
     error: null,
     squadId,
+    retryTick: 0,
   });
+  const [retryTick, setRetryTick] = useState(0);
 
   useEffect(() => {
     if (!squadId) return undefined;
@@ -18,37 +21,62 @@ export function PubgMatchTelemetry({ squadId = 'te' }) {
     fetchKraftonPubgTelemetry(squadId, { signal: controller.signal })
       .then((payload) => {
         if (!active || controller.signal.aborted) return;
-        setView({ status: 'SUCCESS', data: payload, error: null, squadId });
+        setView({
+          status: 'SUCCESS',
+          data: payload,
+          error: null,
+          squadId,
+          retryTick,
+        });
       })
       .catch((error) => {
         if (!active || error.name === 'AbortError') return;
-        setView({ status: 'ERROR', data: null, error: error.message, squadId });
+        setView({
+          status: 'ERROR',
+          data: null,
+          error: error.message,
+          squadId,
+          retryTick,
+        });
       });
 
     return () => {
       active = false;
       controller.abort();
     };
-  }, [squadId]);
+  }, [squadId, retryTick]);
 
-  const status = !squadId
-    ? 'IDLE'
-    : view.squadId === squadId
-      ? view.status
-      : 'LOADING';
+  const isCurrentRequest = view.squadId === squadId && view.retryTick === retryTick;
+  const status = !squadId ? 'IDLE' : isCurrentRequest ? view.status : 'LOADING';
 
   if (status === 'IDLE') {
     return (
-      <section className="telemetry-card" aria-label="Telemetry status">
-        <p>Radar ready. Waiting for satellite connection.</p>
+      <section className="telemetry-card idle-card" aria-label="Telemetry status">
+        <span className="card-kicker">System state · Idle</span>
+        <h2>Radar standby</h2>
+        <p>Chọn một đội để bắt đầu nhận telemetry.</p>
       </section>
     );
   }
 
   if (status === 'LOADING') {
     return (
-      <section className="telemetry-card" aria-busy="true">
-        <p>Syncing KRAFTON Radar…</p>
+      <section
+        className="telemetry-card skeleton-card"
+        aria-busy="true"
+        aria-label={`Đang tải telemetry cho ${squadId.toUpperCase()}`}
+      >
+        <span className="visually-hidden">Đang đồng bộ radar KRAFTON…</span>
+        <div className="skeleton-heading" aria-hidden="true">
+          <span className="skeleton-line skeleton-title" />
+          <span className="skeleton-line skeleton-subtitle" />
+        </div>
+        <div className="skeleton-stats" aria-hidden="true">
+          <span className="skeleton-stat" />
+          <span className="skeleton-stat" />
+          <span className="skeleton-stat" />
+        </div>
+        <span className="skeleton-line skeleton-status" aria-hidden="true" />
       </section>
     );
   }
@@ -56,8 +84,18 @@ export function PubgMatchTelemetry({ squadId = 'te' }) {
   if (status === 'ERROR') {
     return (
       <section className="telemetry-card error-card" role="alert">
-        <h2>Blue-Zone Link Lost</h2>
-        <p>{view.error}</p>
+        <div>
+          <span className="card-kicker">Connection interrupted</span>
+          <h2>Blue-Zone Link Lost</h2>
+          <p>{view.error}</p>
+        </div>
+        <button
+          className="retry-button"
+          type="button"
+          onClick={() => setRetryTick((tick) => tick + 1)}
+        >
+          Reconnect Satellite <span aria-hidden="true">↗</span>
+        </button>
       </section>
     );
   }
@@ -65,10 +103,14 @@ export function PubgMatchTelemetry({ squadId = 'te' }) {
   const squad = view.data;
 
   return (
-    <article className="telemetry-card success-card" aria-live="polite">
-      <header>
-        <h2>{squad.name}</h2>
-        <p>{squad.map} · {squad.phase}</p>
+    <article className="telemetry-card success-card" aria-live="polite" aria-atomic="true">
+      <header className="match-card-heading">
+        <div>
+          <span className="card-kicker">{squad.code} · {squad.status}</span>
+          <h2>{squad.name}</h2>
+          <p>{squad.map} <span aria-hidden="true">·</span> {squad.phase}</p>
+        </div>
+        <span className="live-pill"><span aria-hidden="true" /> Live simulation</span>
       </header>
 
       <dl className="telemetry-stats">
@@ -86,7 +128,7 @@ export function PubgMatchTelemetry({ squadId = 'te' }) {
         </div>
       </dl>
 
-      <p className="squad-status">{squad.status}</p>
+      <p className="squad-status">Match telemetry received</p>
     </article>
   );
 }

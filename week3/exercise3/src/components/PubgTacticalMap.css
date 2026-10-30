@@ -1,0 +1,219 @@
+.map-panel {
+  min-width: 0;
+  padding: 16px;
+  border: 1px solid #354236;
+  border-radius: 14px;
+  background: linear-gradient(145deg, #141b1b, #0d1518 70%);
+  box-shadow: 0 18px 48px rgb(0 0 0 / 17%);
+}
+
+.map-panel-heading,
+.map-legend,
+.map-coordinate {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.map-panel-heading {
+  gap: 12px;
+  margin-bottom: 12px;
+}
+
+.map-panel-heading h2 {
+  margin: 0;
+  color: #f0f2e9;
+  font-size: 1.1rem;
+  letter-spacing: -0.03em;
+}
+
+.panel-kicker {
+  margin: 0 0 4px;
+  color: #c5f460;
+  font-size: 0.61rem;
+  font-weight: 800;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+}
+
+.map-phase {
+  padding: 6px 9px;
+  border: 1px solid rgb(197 244 96 / 24%);
+  border-radius: 4px;
+  color: #d8e9b7;
+  font-size: 0.63rem;
+  font-weight: 750;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.map-scene {
+  position: relative;
+  min-height: 268px;
+  overflow: hidden;
+  border: 1px solid #4e614b;
+  border-radius: 8px;
+  background: #303e31;
+}
+
+.tactical-map {
+  display: block;
+  width: 100%;
+  height: 100%;
+  min-height: 268px;
+}
+
+.map-contours path {
+  fill: none;
+  stroke: #abb79b;
+  stroke-opacity: 0.24;
+  stroke-width: 1.1;
+}
+
+.map-roads path {
+  fill: none;
+  stroke: #d0cba9;
+  stroke-opacity: 0.26;
+  stroke-linecap: round;
+  stroke-width: 3;
+}
+
+.blue-zone {
+  fill: #1c5c91;
+  fill-opacity: 0.12;
+  stroke: #65a7d9;
+  stroke-dasharray: 7 5;
+  stroke-opacity: 0.8;
+  stroke-width: 2;
+}
+
+.safe-zone-fill {
+  fill: url(#zone-fill);
+}
+
+.safe-zone {
+  fill: none;
+  stroke: #eed26c;
+  stroke-width: 2.2;
+}
+
+.zone-center {
+  fill: #f7e293;
+  filter: drop-shadow(0 0 5px #f0cb4f);
+}
+
+.map-place circle {
+  fill: #d0d9c0;
+  opacity: 0.74;
+}
+
+.map-place text,
+.marker-label {
+  fill: #edf0e2;
+  font-family: inherit;
+  font-size: 8px;
+  font-weight: 750;
+  letter-spacing: 0.6px;
+  paint-order: stroke;
+  stroke: #1b2925;
+  stroke-linejoin: round;
+  stroke-width: 2.2px;
+}
+
+.marker-pulse {
+  fill: #c5f460;
+  fill-opacity: 0.2;
+  stroke: #c5f460;
+  stroke-opacity: 0.55;
+  stroke-width: 1;
+}
+
+.marker-ring {
+  fill: #c5f460;
+  stroke: #17220e;
+  stroke-width: 2;
+}
+
+.squad-marker path {
+  fill: #17220e;
+}
+
+.marker-label {
+  fill: #d8f492;
+  font-size: 7px;
+}
+
+.map-coordinate {
+  position: absolute;
+  z-index: 1;
+  right: 10px;
+  left: 10px;
+  color: rgb(245 246 236 / 76%);
+  font-size: 0.54rem;
+  font-weight: 750;
+  letter-spacing: 0.1em;
+  pointer-events: none;
+  text-shadow: 0 1px 5px #101a19;
+}
+
+.map-coordinate-top {
+  top: 9px;
+}
+
+.map-coordinate-bottom {
+  bottom: 8px;
+  color: rgb(227 233 216 / 64%);
+}
+
+.map-legend {
+  justify-content: flex-start;
+  flex-wrap: wrap;
+  gap: 10px 16px;
+  padding-top: 12px;
+  color: #93a18e;
+  font-size: 0.58rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.map-legend span {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.map-legend i {
+  display: inline-block;
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+}
+
+.legend-blue {
+  background: #65a7d9;
+}
+
+.legend-safe {
+  background: #eed26c;
+}
+
+.legend-squad {
+  background: #c5f460;
+}
+
+@media (max-width: 520px) {
+  .map-panel {
+    padding: 12px;
+  }
+
+  .map-scene,
+  .tactical-map {
+    min-height: 230px;
+  }
+
+  .map-legend {
+    gap: 8px 11px;
+    font-size: 0.52rem;
+  }
+}
