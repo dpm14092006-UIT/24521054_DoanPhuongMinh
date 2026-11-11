@@ -7,7 +7,7 @@ Each milestone is intended to be one reviewable Git commit.
 | 1. `chore(week3): scaffold React 19 submission` | Vite app, project rules, task map, homework folders | Complete |
 | 2. `feat(week3): add semantic developer card` | Sprint 1 DeveloperCard and SkillBadge, zero divs | Complete |
 | 3. `feat(week3): add derived scientist directory` | Sprint 2 filters, sorting, deletion and reset | Complete |
-| 4. `feat(week3): add PUBG VN telemetry component` | Sprint 3 squad telemetry with explicit simulation status | Pending |
+| 4. `feat(week3): add PUBG VN telemetry component` | Sprint 3 squad telemetry with explicit simulation status | Complete |
 | 5. `feat(hw1): add drum pad data and keyboard controls` | W/A/S/D/J/K/L mapping, `e.code`, repeat guard, focus isolation and release | Pending |
 | 6. `feat(hw1): add sample audio engine and dBFS meter` | Seven sample assets, Web Audio playback and analyser | Pending |
 | 7. `feat(hw1): build accessible production drum studio` | Pad UI, hit history, live output, responsive and reduced-motion styles | Pending |
