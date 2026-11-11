@@ -1,5 +1,6 @@
 import './App.css';
 import { DeveloperCard } from './components/DeveloperCard.jsx';
+import { ScientistDirectory } from './components/ScientistDirectory.jsx';
 
 function App() {
   return (
@@ -28,6 +29,13 @@ function App() {
           <h2 id="sprint-1-title">Developer profile</h2>
         </header>
         <DeveloperCard />
+      </section>
+      <section className="sprint-section" id="sprint-2" aria-labelledby="sprint-2-title">
+        <header className="section-heading">
+          <p className="panel-kicker">SPRINT 02</p>
+          <h2 id="sprint-2-title">Derived data</h2>
+        </header>
+        <ScientistDirectory />
       </section>
     </main>
   );
