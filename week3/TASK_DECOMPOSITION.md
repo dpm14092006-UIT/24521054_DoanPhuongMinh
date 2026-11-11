@@ -9,7 +9,7 @@ Each milestone is intended to be one reviewable Git commit.
 | 3. `feat(week3): add derived scientist directory` | Sprint 2 filters, sorting, deletion and reset | Complete |
 | 4. `feat(week3): add PUBG VN telemetry component` | Sprint 3 squad telemetry with explicit simulation status | Complete |
 | 5. `feat(hw1): add drum pad data and keyboard controls` | W/A/S/D/J/K/L mapping, `e.code`, repeat guard, focus isolation and release | Complete |
-| 6. `feat(hw1): add sample audio engine and dBFS meter` | Seven sample assets, Web Audio playback and analyser | Pending |
+| 6. `feat(hw1): add sample audio engine and dBFS meter` | Seven sample assets and their source/license attribution (Web Audio hook is in step 5) | Complete |
 | 7. `feat(hw1): build accessible production drum studio` | Pad UI, hit history, live output, responsive and reduced-motion styles | Pending |
 | 8. `test(week3): verify submission and document AI audit` | Automated keyboard coverage, build/Lighthouse evidence, AI failure audit and README | Pending |
 
