@@ -17,11 +17,20 @@ export async function fetchKraftonPubgTelemetry(squadId, { signal } = {}) {
   }
 
   await new Promise((resolve, reject) => {
-    const timer = window.setTimeout(resolve, 280);
-    signal?.addEventListener('abort', () => {
+    if (signal?.aborted) {
+      reject(new DOMException('Request aborted', 'AbortError'));
+      return;
+    }
+
+    const onAbort = () => {
       window.clearTimeout(timer);
       reject(new DOMException('Request aborted', 'AbortError'));
-    }, { once: true });
+    };
+    const timer = window.setTimeout(() => {
+      signal?.removeEventListener('abort', onAbort);
+      resolve();
+    }, 280);
+    signal?.addEventListener('abort', onAbort, { once: true });
   });
 
   const squad = PUBG_VN_SQUADS.find((item) => item.id === squadId);

@@ -11,8 +11,19 @@ Each milestone is intended to be one reviewable Git commit.
 | 5. `feat(hw1): add drum pad data and keyboard controls` | W/A/S/D/J/K/L mapping, `e.code`, repeat guard, focus isolation and release | Complete |
 | 6. `feat(hw1): add sample audio engine and dBFS meter` | Seven sample assets and their source/license attribution (Web Audio hook is in step 5) | Complete |
 | 7. `feat(hw1): build accessible production drum studio` | Pad UI, hit history, live output, responsive and reduced-motion styles | Complete |
-| 8. `test(week3): verify submission and document AI audit` | Automated keyboard coverage, build/Lighthouse evidence, AI failure audit and README | Pending |
+| 8. `test(week3): verify submission and document AI audit` | Integrate homework views, run browser/keyboard checks, archive Lighthouse evidence and finish submission docs | Complete |
 
 ## Scope note
 
-The supplied task specification contains the complete HW1 drum kit brief. The folder locations for `GrandPiano88` and `KraftonPubgVnArena` are reserved for their respective briefs; this work does not invent missing HW2 requirements. Sprint components are included because they are named in the supplied final-submission checklist.
+The supplied task specification contains the complete HW1 drum kit brief. Sprint components are included because they are named in the supplied final-submission checklist. HW3 now follows the KRAFTON × PUBG Vietnam Arena brief in `src/homeworks/KraftonPubgVnArena/`.
+
+## HW3 — KRAFTON × PUBG Vietnam Arena
+
+Each slice is a separate reviewable commit on `codex/week3-submission`.
+
+| Commit | Scope | Status |
+| --- | --- | --- |
+| `feat(hw3): add PVS drop phases and anti-drift timer` | Domain contract, four phases, server offset, absolute-time countdown, visibility resync and cleanup | Complete |
+| `feat(hw3): add idempotent optimistic drop claims` | Vite mock API, atomic in-memory decrement, idempotency and HTTP 409 reconciliation | Complete |
+| `feat(hw3): add squad standings and virtual kill feed` | Four squads, search/sort and virtualized 10,000-event feed | Complete |
+| `feat(hw3): ship responsive PVS arena and AI audit` | Integrated UI, README, regression tests and `AI_FAILURE_AUDIT.md` | Complete |

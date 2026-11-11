@@ -101,7 +101,10 @@ export function createPubgArenaApiPlugin() {
       const receiptKey = `${dropId}:${idempotencyKey}`;
       const previousReceipt = receiptsByIdempotencyKey.get(receiptKey);
       if (previousReceipt) {
-        sendJson(response, 200, previousReceipt);
+        sendJson(response, 200, {
+          ...previousReceipt,
+          remainingStock: drop.remainingStock,
+        });
         return;
       }
 

@@ -1,4 +1,4 @@
-import { useCallback, useRef, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { PAD_MAP, PADS } from './data/pads.js';
 import { useDrumAudio } from './hooks/useDrumAudio.js';
 import { useDrumKeyboard } from './hooks/useDrumKeyboard.js';
@@ -13,8 +13,22 @@ export function DrumMachine() {
   const [keyboardEnabled, setKeyboardEnabled] = useState(true);
   const hitCounter = useRef(0);
   const releaseTimers = useRef(new Map());
+  const activationOwners = useRef(new Map());
 
-  const releasePad = useCallback((id) => {
+  const pressPad = useCallback((id, source) => {
+    const owners = activationOwners.current.get(id) ?? new Set();
+    owners.add(source);
+    activationOwners.current.set(id, owners);
+    setActivePads((current) => current.has(id) ? current : new Set(current).add(id));
+  }, []);
+
+  const releasePad = useCallback((id, source = 'keyboard') => {
+    const owners = activationOwners.current.get(id);
+    if (!owners) return;
+    owners.delete(source);
+    if (owners.size > 0) return;
+    activationOwners.current.delete(id);
+
     setActivePads((current) => {
       if (!current.has(id)) return current;
       const next = new Set(current);
@@ -23,11 +37,11 @@ export function DrumMachine() {
     });
   }, []);
 
-  const triggerPad = useCallback((id) => {
+  const triggerPad = useCallback((id, source = 'keyboard') => {
     const pad = PADS.find((item) => item.id === id);
     if (!pad) return;
 
-    setActivePads((current) => new Set(current).add(id));
+    pressPad(id, source);
     audio.playPad(id);
 
     hitCounter.current += 1;
@@ -39,19 +53,24 @@ export function DrumMachine() {
       timestamp: new Date(),
     };
     setHits((current) => [hit, ...current].slice(0, MAX_HITS));
-  }, [audio.playPad]);
+  }, [audio.playPad, pressPad]);
 
   const triggerFromButton = useCallback((id) => {
-    triggerPad(id);
+    triggerPad(id, 'pointer');
     const existingTimer = releaseTimers.current.get(id);
     if (existingTimer) window.clearTimeout(existingTimer);
 
     const timer = window.setTimeout(() => {
-      releasePad(id);
+      releasePad(id, 'pointer');
       releaseTimers.current.delete(id);
     }, 150);
     releaseTimers.current.set(id, timer);
   }, [releasePad, triggerPad]);
+
+  useEffect(() => () => {
+    for (const timer of releaseTimers.current.values()) window.clearTimeout(timer);
+    releaseTimers.current.clear();
+  }, []);
 
   useDrumKeyboard(PAD_MAP, triggerPad, releasePad, keyboardEnabled && audio.status === 'ready');
 
