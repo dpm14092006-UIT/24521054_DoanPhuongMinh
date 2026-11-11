@@ -2,6 +2,7 @@ import './App.css';
 import { DeveloperCard } from './components/DeveloperCard.jsx';
 import { ScientistDirectory } from './components/ScientistDirectory.jsx';
 import { PubgMatchTelemetry } from './components/PubgMatchTelemetry.jsx';
+import { DrumMachine } from './homeworks/DrumMachine/DrumMachine.jsx';
 
 function App() {
   return (
@@ -44,6 +45,13 @@ function App() {
           <h2 id="sprint-3-title">KRAFTON PUBG VN telemetry</h2>
         </header>
         <PubgMatchTelemetry />
+      </section>
+      <section className="sprint-section" id="hw1" aria-labelledby="hw1-title">
+        <header className="section-heading">
+          <p className="panel-kicker">HOMEWORK 01</p>
+          <h2 id="hw1-title">Production studio drum kit</h2>
+        </header>
+        <DrumMachine />
       </section>
     </main>
   );
