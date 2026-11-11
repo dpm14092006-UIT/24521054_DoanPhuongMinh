@@ -5,7 +5,7 @@ Each milestone is intended to be one reviewable Git commit.
 | Commit | Scope | Status |
 | --- | --- | --- |
 | 1. `chore(week3): scaffold React 19 submission` | Vite app, project rules, task map, homework folders | Complete |
-| 2. `feat(week3): add semantic developer card` | Sprint 1 DeveloperCard and SkillBadge, zero divs | Pending |
+| 2. `feat(week3): add semantic developer card` | Sprint 1 DeveloperCard and SkillBadge, zero divs | Complete |
 | 3. `feat(week3): add derived scientist directory` | Sprint 2 filters, sorting, deletion and reset | Pending |
 | 4. `feat(week3): add PUBG VN telemetry component` | Sprint 3 squad telemetry with explicit simulation status | Pending |
 | 5. `feat(hw1): add drum pad data and keyboard controls` | W/A/S/D/J/K/L mapping, `e.code`, repeat guard, focus isolation and release | Pending |

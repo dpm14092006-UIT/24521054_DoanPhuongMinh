@@ -1,4 +1,5 @@
 import './App.css';
+import { DeveloperCard } from './components/DeveloperCard.jsx';
 
 function App() {
   return (
@@ -20,6 +21,13 @@ function App() {
         <p className="panel-kicker">SUBMISSION WORKSPACE</p>
         <h2 id="welcome-title">The week 3 project is ready.</h2>
         <p>Each sprint and homework has a dedicated place in this project.</p>
+      </section>
+      <section className="sprint-section" id="sprint-1" aria-labelledby="sprint-1-title">
+        <header className="section-heading">
+          <p className="panel-kicker">SPRINT 01</p>
+          <h2 id="sprint-1-title">Developer profile</h2>
+        </header>
+        <DeveloperCard />
       </section>
     </main>
   );
