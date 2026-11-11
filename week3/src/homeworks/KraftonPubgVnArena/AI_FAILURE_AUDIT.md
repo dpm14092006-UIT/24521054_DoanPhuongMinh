@@ -74,7 +74,7 @@ The client treats the 409 response's `remainingStock` as authoritative and repla
 
 `VirtualKillFeed > keeps the rendered row count bounded for 10,000 events` confirms that the full mock dataset can be filtered while only a small viewport window and overscan are mounted in the DOM.
 
-On 12 Nov 2026, a local API smoke run also observed `200` for a claim, `200` for a retry with the same idempotency key without a second stock deduction, and `409` with server stock `0` after the VIP stock was exhausted.
+On 12 Nov 2026, local API smoke runs observed `200` for a claim, `200` for an idempotent replay without a second stock deduction (including a replay after another claim, which returned current stock `10`), and `409` with server stock `0` after the VIP stock was exhausted.
 
 ## Reflection
 

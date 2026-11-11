@@ -19,11 +19,11 @@ The supplied task specification contains the complete HW1 drum kit brief. Sprint
 
 ## HW3 — KRAFTON × PUBG Vietnam Arena
 
-Each slice is a separate reviewable commit on `codex/week3-submission`.
+Implementation slices are committed on `codex/week3-submission`; the final verification commit also records the integrated HW3 page and audit.
 
 | Commit | Scope | Status |
 | --- | --- | --- |
 | `feat(hw3): add PVS drop phases and anti-drift timer` | Domain contract, four phases, server offset, absolute-time countdown, visibility resync and cleanup | Complete |
 | `feat(hw3): add idempotent optimistic drop claims` | Vite mock API, atomic in-memory decrement, idempotency and HTTP 409 reconciliation | Complete |
 | `feat(hw3): add squad standings and virtual kill feed` | Four squads, search/sort and virtualized 10,000-event feed | Complete |
-| `feat(hw3): ship responsive PVS arena and AI audit` | Integrated UI, README, regression tests and `AI_FAILURE_AUDIT.md` | Complete |
+| `test(week3): verify submission and document AI audit` | Integrated responsive HW3 page, current-stock idempotent replay, regression tests and `AI_FAILURE_AUDIT.md` | Complete |

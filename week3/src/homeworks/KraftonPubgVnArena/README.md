@@ -23,6 +23,7 @@ The inventory resets when the dev or preview server restarts. To create a produc
 - `usePubgAirdropTimer` calculates from `targetEpochMs - (Date.now() + serverOffsetMs)`, resyncs on `visibilitychange`, and cleans up its timeout and event listener.
 - Drops show `WARMUP`, `AIRDROP_LIVE`, `LOOTED_OUT`, and `EXPIRED`; VND prices use `Intl.NumberFormat('vi-VN')`.
 - `useOptimisticClaim` deducts stock immediately, blocks duplicate in-flight clicks with a synchronous `Set` lock, reconciles HTTP 409 from the server response, and uses an idempotency key.
+- Replaying an idempotent claim returns the original receipt plus the latest stock snapshot, so an older retry cannot overwrite a newer inventory count.
 - The leaderboard includes The Expendables, Cerberus Esports, Roy Esports, and AGG with name filtering and WWCD, placement, kill, and total point sorting.
 - The 10,000-event kill feed filters by squad, player, victim, or weapon and only mounts the visible rows plus a small overscan window.
 - The mock API performs stock check and decrement synchronously in its event-loop handler, so two requests for the last unit cannot both succeed.
