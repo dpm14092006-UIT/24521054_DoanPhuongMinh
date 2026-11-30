@@ -20,7 +20,11 @@ export default function ReelsFeed() {
       .then((records) => {
         if (!Array.isArray(records) || records.length === 0) throw new Error("No saved clips yet.");
         setClips(records);
-        setFeedNote(records.some((record) => record.isDemo) ? "Local demo mode · counters reset when the server stops" : "Connected to saved reel records");
+        setFeedNote(records.some((record) => record.demoMode)
+          ? "In-memory demo mode · counters reset when the server stops"
+          : records.some((record) => record.isDemo)
+            ? "Synthetic sample records · replace with verified footage and telemetry"
+            : "Connected to saved reel records");
       })
       .catch((error) => {
         if (error.name === "AbortError") return;

@@ -14,7 +14,7 @@ export default function App() {
       <header className="topbar">
         <a className="brand" href="#dashboard" aria-label="Evidence Platform home">
           <span className="brand__mark"><ShieldCheck aria-hidden="true" size={18} /></span>
-          <span>FIELDNOTE <small>LAB 05</small></span>
+            <span>FIELDNOTE <small>LAB 05</small></span>
         </a>
         <nav className="top-navigation" aria-label="Main navigation">
           <button type="button" aria-current={isDashboard ? "page" : undefined} onClick={() => dispatch({ type: "SET_TAB", payload: "dashboard" })}>Dashboard <span>01</span></button>
