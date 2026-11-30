@@ -20,7 +20,7 @@ router.post("/", verifyFirebaseToken, async (req, res) => {
     roomId,
     text: text.trim(),
     senderUid: req.user.uid,
-    senderName: req.user.name || "Community member",
+    senderName: String(req.user.name || "Community member").slice(0, 120),
     role: "user",
   });
 

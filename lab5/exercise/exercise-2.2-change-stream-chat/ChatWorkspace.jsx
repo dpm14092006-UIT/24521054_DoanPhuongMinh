@@ -55,7 +55,7 @@ export default function ChatWorkspace() {
         </div>
         <span className={`${chatStyles.connection} ${pusherConfigured ? chatStyles.connectionLive : ""}`}>
           {pusherConfigured ? <Wifi aria-hidden="true" size={14} /> : <WifiOff aria-hidden="true" size={14} />}
-          {pusherConfigured ? "CHANNEL CONFIGURED" : "REALTIME OFFLINE"}
+          {pusherConfigured ? "PUSHER CLIENT READY" : "REALTIME OFFLINE"}
         </span>
       </div>
 

@@ -25,6 +25,12 @@ Implements all eight numbered in-class Exercises and connects them through Sprin
 - Real-time Pusher delivery needs matching browser key/cluster and server app credentials.
 - These credentials are intentionally absent from Git. UI fallback content is synthetic.
 
+## Implementation state
+
+All eight Exercise modules are implemented in their own folders. Sprint 1 composes Exercises 0.1–0.2, Sprint 2 connects the reels frontend to the endorsement API, and Sprint 3 joins authenticated chat, Change Streams, Pusher, and consent-gated WebMCP tools.
+
+The production frontend build completes, the server modules pass Node syntax checks, and `npm audit --omit=dev` reports zero vulnerabilities. No test suite was added or run. External service behavior and the browser-only checkpoints below remain unverified until configured and performed manually.
+
 ## Manual evidence still needed after service setup
 
 - React DevTools Profiler: confirm `ThemeToggle` stays out of page-shift commits.

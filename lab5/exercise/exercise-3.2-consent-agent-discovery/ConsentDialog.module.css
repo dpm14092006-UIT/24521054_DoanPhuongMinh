@@ -1,0 +1,23 @@
+.dialog { width: min(100% - 32px, 490px); max-height: min(90dvh, 740px); overflow: auto; padding: 0; border: 1px solid var(--line); border-radius: 22px; color: var(--text); background: var(--surface); box-shadow: var(--shadow); }
+.dialog::backdrop { background: #080b09bb; backdrop-filter: blur(5px); }
+.content { padding: clamp(22px, 5vw, 34px); }
+.topline { display: flex; align-items: center; justify-content: space-between; }
+.icon { width: 44px; height: 44px; display: grid; place-items: center; border: 1px solid #e3b66655; border-radius: 13px; color: #efc071; background: #e3b66612; }
+.close { width: 40px; height: 40px; display: grid; place-items: center; border: 1px solid var(--line); border-radius: 50%; color: var(--muted); background: transparent; }
+.close:hover { color: var(--text); border-color: var(--text); }
+.eyebrow { margin: 24px 0 8px; color: #d9b874; font: 500 0.61rem "DM Mono", monospace; letter-spacing: 0.1em; }
+.content h2 { margin: 0; font-size: clamp(1.6rem, 6vw, 2.2rem); letter-spacing: -0.055em; }
+.description { margin: 11px 0 18px; color: var(--muted); font-size: 0.82rem; line-height: 1.65; }
+.description strong { color: var(--text); }
+.message { max-height: 240px; overflow: auto; margin: 0; padding: 14px; border: 1px solid var(--line); border-radius: 12px; color: var(--text); background: var(--surface-raised); font-size: 0.81rem; line-height: 1.65; white-space: pre-wrap; overflow-wrap: anywhere; }
+.actions { display: grid; grid-template-columns: 1fr 1.3fr; gap: 10px; margin-top: 22px; }
+.actions button { min-height: 48px; border-radius: 12px; font-weight: 700; }
+.reject { border: 1px solid var(--line); color: var(--text); background: transparent; }
+.reject:hover { border-color: var(--danger); color: var(--danger); }
+.approve { border: 1px solid var(--accent); color: var(--accent-dark); background: var(--accent); }
+.approve:hover { filter: brightness(1.06); }
+.footer { margin: 13px 0 0; color: var(--muted); text-align: center; font-size: 0.68rem; }
+
+@media (max-width: 430px) {
+  .actions { grid-template-columns: 1fr; }
+}
