@@ -1,0 +1,19 @@
+@import url("https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Manrope:wght@400;500;600;700;800&display=swap");
+
+:root {
+  font-family: Manrope, "Segoe UI", sans-serif;
+  color: #eef1ec;
+  background: #101313;
+  font-synthesis: none;
+  text-rendering: optimizeLegibility;
+  color-scheme: dark;
+}
+
+* { box-sizing: border-box; }
+body { margin: 0; min-width: 320px; min-height: 100dvh; }
+button, input, select, textarea { font: inherit; }
+button { min-width: 44px; min-height: 44px; cursor: pointer; }
+a { color: inherit; }
+
+.app-shell { width: min(100% - 40px, 1120px); margin: 72px auto; }
+.eyebrow { font: 500 0.75rem "DM Mono", monospace; letter-spacing: 0.18em; color: #a7e46a; }
