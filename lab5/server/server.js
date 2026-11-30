@@ -1,13 +1,14 @@
+import "dotenv/config";
 import cors from "cors";
-import dotenv from "dotenv";
 import express from "express";
 import mongoose from "mongoose";
 import { rateLimit } from "express-rate-limit";
+import Pusher from "pusher";
 import { EvidenceReel } from "../exercise/exercise-1.2-atomic-endorse/server/models/EvidenceReel.js";
 import reelsRouter from "../exercise/exercise-1.2-atomic-endorse/server/routes/reels.js";
+import chatRouter from "../exercise/exercise-2.2-change-stream-chat/server/routes/chat.js";
+import { startChangeStream } from "../exercise/exercise-2.2-change-stream-chat/server/changeStream.js";
 import { mockClips } from "../exercise/exercise-0.2-derived-pagination/mockClips.js";
-
-dotenv.config();
 
 const app = express();
 const port = Number(process.env.PORT) || 5000;
@@ -22,6 +23,7 @@ app.use("/api/v2", rateLimit({
   legacyHeaders: false,
 }));
 app.use("/api/v2/reels", reelsRouter);
+app.use("/api/v2/chat", chatRouter);
 
 app.get("/api/health", (_req, res) => {
   res.json({
@@ -57,10 +59,23 @@ async function connectDatabase() {
 }
 
 await connectDatabase();
+const pusherCredentials = [process.env.PUSHER_APP_ID, process.env.PUSHER_KEY, process.env.PUSHER_SECRET, process.env.PUSHER_CLUSTER];
+const pusherClient = pusherCredentials.every(Boolean) ? new Pusher({
+  appId: process.env.PUSHER_APP_ID,
+  key: process.env.PUSHER_KEY,
+  secret: process.env.PUSHER_SECRET,
+  cluster: process.env.PUSHER_CLUSTER,
+  useTLS: true,
+}) : null;
+if (!pusherClient) console.info("Pusher is not configured; chat broadcasts are disabled.");
+const stopChangeStream = mongoose.connection.readyState === 1
+  ? startChangeStream(pusherClient)
+  : () => {};
 const server = app.listen(port, () => console.info(`Lab 5 API listening on http://localhost:${port}`));
 
 async function stop() {
-  server.close();
+  stopChangeStream();
+  await new Promise((resolve) => server.close(resolve));
   await mongoose.disconnect().catch(() => {});
 }
 

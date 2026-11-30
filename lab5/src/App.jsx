@@ -4,11 +4,13 @@ import EvidenceGrid from "../exercise/exercise-0.2-derived-pagination/EvidenceGr
 import ReelsFeed from "../exercise/exercise-1.1-vertical-reels/ReelsFeed.jsx";
 import { useAppDispatch, useAppState } from "../exercise/exercise-0.1-split-context/AppProvider.jsx";
 import LoginButton from "../exercise/exercise-2.1-auth-realtime/LoginButton.jsx";
+import ChatWorkspace from "../exercise/exercise-2.2-change-stream-chat/ChatWorkspace.jsx";
 
 export default function App() {
   const { activeTab } = useAppState();
   const dispatch = useAppDispatch();
   const isDashboard = activeTab === "dashboard";
+  const isReels = activeTab === "reels";
 
   return (
     <main className="app-shell">
@@ -19,7 +21,8 @@ export default function App() {
         </a>
         <nav className="top-navigation" aria-label="Main navigation">
           <button type="button" aria-current={isDashboard ? "page" : undefined} onClick={() => dispatch({ type: "SET_TAB", payload: "dashboard" })}>Dashboard <span>01</span></button>
-          <button type="button" aria-current={!isDashboard ? "page" : undefined} onClick={() => dispatch({ type: "SET_TAB", payload: "reels" })}>Reels <span>02</span></button>
+          <button type="button" aria-current={isReels ? "page" : undefined} onClick={() => dispatch({ type: "SET_TAB", payload: "reels" })}>Reels <span>02</span></button>
+          <button type="button" aria-current={activeTab === "chat" ? "page" : undefined} onClick={() => dispatch({ type: "SET_TAB", payload: "chat" })}>Chat <span>03</span></button>
         </nav>
         <LoginButton />
         <ThemeToggle />
@@ -37,7 +40,7 @@ export default function App() {
           </div>
           <EvidenceGrid />
         </>
-      ) : <ReelsFeed />}
+      ) : isReels ? <ReelsFeed /> : <ChatWorkspace />}
     </main>
   );
 }
