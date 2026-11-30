@@ -1,3 +1,4 @@
+import { useCallback } from "react";
 import { useWebMCP } from "use-webmcp-tool";
 import { useAppDispatch, useAppState } from "../exercise-0.1-split-context/AppProvider.jsx";
 import { auth } from "../exercise-2.1-auth-realtime/firebase.js";
@@ -19,6 +20,14 @@ export default function useWebMcpChatTools() {
   const { user } = useAppState();
   const dispatch = useAppDispatch();
   const consent = useConsentPrompt();
+  const previewConsent = useCallback(() => {
+    void consent.requestUserInteraction({
+      reason: "Local preview only; no network request will be made",
+      roomId: "community",
+      message: "Please review the telemetry evidence.",
+      preview: true,
+    });
+  }, [consent.requestUserInteraction]);
 
   const toolState = useWebMCP({
     name: "sendSupportMessage",
@@ -61,10 +70,9 @@ export default function useWebMcpChatTools() {
           ? "Consent-gated chat tool ready"
           : "Registering chat tool…";
 
-  return (
-    <>
-      <span className="webmcp-status" role="status">{label}</span>
-      <ConsentDialog request={consent.request} dialogRef={consent.dialogRef} onDecision={consent.finish} />
-    </>
-  );
+  return {
+    status: <span className="webmcp-status" role="status">{label}</span>,
+    dialog: <ConsentDialog request={consent.request} dialogRef={consent.dialogRef} onDecision={consent.finish} />,
+    previewConsent,
+  };
 }

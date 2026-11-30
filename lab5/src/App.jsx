@@ -13,7 +13,7 @@ export default function App() {
   const dispatch = useAppDispatch();
   const isDashboard = activeTab === "dashboard";
   const isReels = activeTab === "reels";
-  const chatToolStatus = useWebMcpChatTools();
+  const chatTools = useWebMcpChatTools();
 
   return (
     <main className="app-shell">
@@ -30,7 +30,7 @@ export default function App() {
         <LoginButton />
         <div className="webmcp-tools">
           <EvidenceMcpTool />
-          {chatToolStatus}
+          {chatTools.status}
         </div>
         <ThemeToggle />
       </header>
@@ -47,7 +47,8 @@ export default function App() {
           </div>
           <EvidenceGrid />
         </>
-      ) : isReels ? <ReelsFeed /> : <ChatWorkspace />}
+      ) : isReels ? <ReelsFeed /> : <ChatWorkspace onPreviewConsent={chatTools.previewConsent} />}
+      {chatTools.dialog}
     </main>
   );
 }

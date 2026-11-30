@@ -10,7 +10,7 @@ const roomOptions = [
   { id: "community", name: "Community room", description: "Coordinate appeal follow-up" },
 ];
 
-export default function ChatWorkspace() {
+export default function ChatWorkspace({ onPreviewConsent }) {
   const { activeRoom, messages, user } = useAppState();
   const dispatch = useAppDispatch();
   const [draft, setDraft] = useState("");
@@ -58,6 +58,13 @@ export default function ChatWorkspace() {
           {pusherConfigured ? "PUSHER CLIENT READY" : "REALTIME OFFLINE"}
         </span>
       </div>
+
+      {!user && import.meta.env.DEV && onPreviewConsent && (
+        <div className={chatStyles.previewControl}>
+          <span>Firebase is not configured in this preview.</span>
+          <button className="quiet-button" type="button" onClick={onPreviewConsent}>Preview consent gate</button>
+        </div>
+      )}
 
       <div className={chatStyles.layout}>
         <aside className={chatStyles.rail} aria-label="Chat rooms">
