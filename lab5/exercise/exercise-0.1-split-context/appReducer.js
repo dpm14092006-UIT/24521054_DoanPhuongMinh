@@ -1,8 +1,10 @@
+import { mockClips } from "../exercise-0.2-derived-pagination/mockClips.js";
+
 export const initialState = {
   theme: "dark",
   activeTab: "dashboard",
   activeRoom: "telemetry",
-  evidenceList: [],
+  evidenceList: mockClips,
   filterTag: "",
   currentPage: 1,
   pageSize: 6,

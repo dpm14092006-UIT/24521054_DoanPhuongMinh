@@ -44,6 +44,10 @@ a { color: inherit; }
 .brand { display: inline-flex; align-items: center; gap: 11px; text-decoration: none; font: 800 0.78rem "DM Mono", monospace; letter-spacing: 0.1em; }
 .brand small { color: var(--muted); font-size: 0.65rem; margin-left: 7px; }
 .brand__mark { width: 32px; height: 32px; display: grid; place-items: center; border: 1px solid var(--line); border-radius: 10px; color: var(--accent); }
+.top-navigation { display: flex; align-items: center; gap: 24px; margin-left: auto; margin-right: 22px; }
+.top-navigation a { display: inline-flex; align-items: center; gap: 7px; text-decoration: none; color: var(--muted); font-size: 0.79rem; }
+.top-navigation a[aria-current="page"] { color: var(--text); }
+.top-navigation a span { color: var(--muted); font: 400 0.65rem "DM Mono", monospace; }
 .icon-button { display: inline-flex; align-items: center; justify-content: center; gap: 8px; border: 1px solid var(--line); border-radius: 999px; background: var(--surface); color: var(--text); padding: 0 14px; }
 .icon-button:hover { border-color: var(--accent); }
 .theme-toggle__light, .theme-toggle__dark { display: none; }
@@ -53,11 +57,15 @@ a { color: inherit; }
 .eyebrow { font: 500 0.75rem "DM Mono", monospace; letter-spacing: 0.18em; color: #a7e46a; }
 .intro h1 { max-width: 700px; margin: 12px 0; font-size: clamp(2.8rem, 7vw, 5.7rem); line-height: 0.98; letter-spacing: -0.07em; }
 .intro__copy { max-width: 620px; margin: 20px 0 0; color: var(--muted); font-size: 1.05rem; line-height: 1.7; }
-.data-note { display: inline-flex; align-items: center; min-height: 34px; margin-top: 16px; padding: 0 11px; border: 1px solid #c1f26e55; border-radius: 999px; color: var(--accent); font: 500 0.67rem "DM Mono", monospace; letter-spacing: 0.08em; }
+.intro-meta { display: flex; align-items: center; flex-wrap: wrap; gap: 16px; }
+.data-note { display: inline-flex; align-items: center; min-height: 34px; margin: 16px 0 0; padding: 0 11px; border: 1px solid #c1f26e55; border-radius: 999px; color: var(--accent); font: 500 0.67rem "DM Mono", monospace; letter-spacing: 0.08em; }
+.intro-meta__scope { margin-top: 16px; color: var(--muted); font: 500 0.66rem "DM Mono", monospace; letter-spacing: 0.08em; }
+.intro-meta__scope i { padding: 0 7px; font-style: normal; }
 
 @media (max-width: 600px) {
   .app-shell { width: min(100% - 32px, 1240px); }
   .topbar { height: 72px; }
+  .top-navigation { display: none; }
   .intro { margin-top: 52px; }
   .intro__copy { font-size: 0.95rem; }
 }
