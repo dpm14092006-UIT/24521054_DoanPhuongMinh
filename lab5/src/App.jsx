@@ -1,8 +1,14 @@
 import { ShieldCheck } from "lucide-react";
 import ThemeToggle from "../exercise/exercise-0.1-split-context/ThemeToggle.jsx";
 import EvidenceGrid from "../exercise/exercise-0.2-derived-pagination/EvidenceGrid.jsx";
+import ReelsFeed from "../exercise/exercise-1.1-vertical-reels/ReelsFeed.jsx";
+import { useAppDispatch, useAppState } from "../exercise/exercise-0.1-split-context/AppProvider.jsx";
 
 export default function App() {
+  const { activeTab } = useAppState();
+  const dispatch = useAppDispatch();
+  const isDashboard = activeTab === "dashboard";
+
   return (
     <main className="app-shell">
       <header className="topbar">
@@ -11,20 +17,25 @@ export default function App() {
           <span>FIELDNOTE <small>LAB 05</small></span>
         </a>
         <nav className="top-navigation" aria-label="Main navigation">
-          <a href="#dashboard" aria-current="page">Evidence index <span>01</span></a>
+          <button type="button" aria-current={isDashboard ? "page" : undefined} onClick={() => dispatch({ type: "SET_TAB", payload: "dashboard" })}>Dashboard <span>01</span></button>
+          <button type="button" aria-current={!isDashboard ? "page" : undefined} onClick={() => dispatch({ type: "SET_TAB", payload: "reels" })}>Reels <span>02</span></button>
         </nav>
         <ThemeToggle />
       </header>
-      <section className="intro" id="dashboard">
-        <p className="eyebrow">UIT · S3T · LAB 5</p>
-        <h1>Evidence, in context.</h1>
-        <p className="intro__copy">A classroom workspace for reviewing synthetic match telemetry, discussing findings, and keeping people in control of AI actions.</p>
-      </section>
-      <div className="intro-meta">
-        <p className="data-note">DEMO DATA · NOT VERIFIED PLAYER TELEMETRY</p>
-        <span className="intro-meta__scope">18 SAMPLE RECORDS <i>·</i> 60 FPS TARGET</span>
-      </div>
-      <EvidenceGrid />
+      {isDashboard ? (
+        <>
+          <section className="intro" id="dashboard">
+            <p className="eyebrow">UIT · S3T · LAB 5</p>
+            <h1>Evidence, in context.</h1>
+            <p className="intro__copy">A classroom workspace for reviewing synthetic match telemetry, discussing findings, and keeping people in control of AI actions.</p>
+          </section>
+          <div className="intro-meta">
+            <p className="data-note">DEMO DATA · NOT VERIFIED PLAYER TELEMETRY</p>
+            <span className="intro-meta__scope">18 SAMPLE RECORDS <i>·</i> 60 FPS TARGET</span>
+          </div>
+          <EvidenceGrid />
+        </>
+      ) : <ReelsFeed />}
     </main>
   );
 }

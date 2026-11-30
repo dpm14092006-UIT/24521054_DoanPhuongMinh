@@ -44,10 +44,10 @@ a { color: inherit; }
 .brand { display: inline-flex; align-items: center; gap: 11px; text-decoration: none; font: 800 0.78rem "DM Mono", monospace; letter-spacing: 0.1em; }
 .brand small { color: var(--muted); font-size: 0.65rem; margin-left: 7px; }
 .brand__mark { width: 32px; height: 32px; display: grid; place-items: center; border: 1px solid var(--line); border-radius: 10px; color: var(--accent); }
-.top-navigation { display: flex; align-items: center; gap: 24px; margin-left: auto; margin-right: 22px; }
-.top-navigation a { display: inline-flex; align-items: center; gap: 7px; text-decoration: none; color: var(--muted); font-size: 0.79rem; }
-.top-navigation a[aria-current="page"] { color: var(--text); }
-.top-navigation a span { color: var(--muted); font: 400 0.65rem "DM Mono", monospace; }
+.top-navigation { display: flex; align-items: center; gap: 7px; margin-left: auto; margin-right: 18px; }
+.top-navigation button { display: inline-flex; align-items: center; gap: 7px; border: 0; border-radius: 9px; padding: 0 11px; color: var(--muted); background: transparent; font-size: 0.77rem; }
+.top-navigation button[aria-current="page"] { color: var(--text); background: var(--surface-raised); }
+.top-navigation button span { color: var(--muted); font: 400 0.62rem "DM Mono", monospace; }
 .icon-button { display: inline-flex; align-items: center; justify-content: center; gap: 8px; border: 1px solid var(--line); border-radius: 999px; background: var(--surface); color: var(--text); padding: 0 14px; }
 .icon-button:hover { border-color: var(--accent); }
 .theme-toggle__light, .theme-toggle__dark { display: none; }
