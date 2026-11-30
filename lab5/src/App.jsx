@@ -3,6 +3,7 @@ import ThemeToggle from "../exercise/exercise-0.1-split-context/ThemeToggle.jsx"
 import EvidenceGrid from "../exercise/exercise-0.2-derived-pagination/EvidenceGrid.jsx";
 import ReelsFeed from "../exercise/exercise-1.1-vertical-reels/ReelsFeed.jsx";
 import { useAppDispatch, useAppState } from "../exercise/exercise-0.1-split-context/AppProvider.jsx";
+import LoginButton from "../exercise/exercise-2.1-auth-realtime/LoginButton.jsx";
 
 export default function App() {
   const { activeTab } = useAppState();
@@ -20,6 +21,7 @@ export default function App() {
           <button type="button" aria-current={isDashboard ? "page" : undefined} onClick={() => dispatch({ type: "SET_TAB", payload: "dashboard" })}>Dashboard <span>01</span></button>
           <button type="button" aria-current={!isDashboard ? "page" : undefined} onClick={() => dispatch({ type: "SET_TAB", payload: "reels" })}>Reels <span>02</span></button>
         </nav>
+        <LoginButton />
         <ThemeToggle />
       </header>
       {isDashboard ? (

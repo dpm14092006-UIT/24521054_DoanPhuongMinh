@@ -50,6 +50,14 @@ a { color: inherit; }
 .top-navigation button span { color: var(--muted); font: 400 0.62rem "DM Mono", monospace; }
 .icon-button { display: inline-flex; align-items: center; justify-content: center; gap: 8px; border: 1px solid var(--line); border-radius: 999px; background: var(--surface); color: var(--text); padding: 0 14px; }
 .icon-button:hover { border-color: var(--accent); }
+.primary-button, .quiet-button { min-height: 44px; display: inline-flex; align-items: center; justify-content: center; gap: 8px; border: 1px solid var(--line); border-radius: 999px; padding: 0 14px; color: var(--text); background: var(--surface); font-size: 0.74rem; }
+.primary-button { border-color: var(--accent); color: var(--accent-dark); background: var(--accent); font-weight: 700; }
+.primary-button:hover { filter: brightness(1.07); }
+.primary-button:disabled, .quiet-button:disabled { opacity: 0.58; cursor: not-allowed; }
+.quiet-button:hover { border-color: var(--accent); }
+.auth-control { display: flex; align-items: center; gap: 9px; }
+.auth-control__identity { max-width: 130px; display: inline-flex; align-items: center; gap: 6px; overflow: hidden; color: var(--muted); font-size: 0.72rem; text-overflow: ellipsis; white-space: nowrap; }
+.auth-control__error { position: absolute; top: 70px; right: 20px; z-index: 8; max-width: min(90vw, 340px); padding: 10px 12px; border: 1px solid var(--line); border-radius: 9px; color: var(--danger); background: var(--surface); font-size: 0.73rem; }
 .theme-toggle__light, .theme-toggle__dark { display: none; }
 :root[data-theme="dark"] .theme-toggle__light { display: block; }
 :root[data-theme="light"] .theme-toggle__dark { display: block; }
@@ -66,6 +74,9 @@ a { color: inherit; }
   .app-shell { width: min(100% - 32px, 1240px); }
   .topbar { height: 72px; }
   .top-navigation { display: none; }
+  .auth-control__identity { display: none; }
+  .primary-button, .quiet-button { padding: 0 10px; font-size: 0; }
+  .primary-button svg, .quiet-button svg { flex: none; }
   .intro { margin-top: 52px; }
   .intro__copy { font-size: 0.95rem; }
 }
