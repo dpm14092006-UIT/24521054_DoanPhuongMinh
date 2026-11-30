@@ -13,3 +13,5 @@
 Record a React DevTools Profiler session while switching pages. `ThemeToggle` is memoized and subscribes only to dispatch; record the Profiler result in your submission after checking it in the browser.
 
 All seeded names and metrics are placeholders. They are not verified PUBG evidence.
+
+![Exercise 0.2](exercise-0.2.jpg)

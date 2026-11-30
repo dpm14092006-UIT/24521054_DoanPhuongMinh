@@ -12,3 +12,5 @@
 Set the browser Firebase values and `VITE_PUSHER_KEY` / `VITE_PUSHER_CLUSTER` in `.env`. Set the matching Pusher app values on the server. The login control stays disabled with a clear setup message when Firebase browser config is absent. Pusher is not constructed when its browser config is absent.
 
 The Sprint 3 network-panel check still needs a real configured Pusher app and a manual run in the browser.
+
+![Exercise 2.1](exercise-2.1.jpg)

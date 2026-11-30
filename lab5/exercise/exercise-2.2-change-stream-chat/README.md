@@ -13,3 +13,5 @@
 Set `FIREBASE_SERVICE_ACCOUNT_JSON` on the server or configure Google Application Default Credentials. Configure the Firebase browser app and Pusher keys in `.env`. MongoDB must be a replica set (MongoDB Atlas works) for Change Streams. Pusher channels in this classroom version are public; use private channels plus authorization for private rooms.
 
 The API intentionally omits chat history. Messages loaded in the current room arrive live; refreshing does not fetch prior messages.
+
+![Exercise 2.2](exercise-2.2.jpg)

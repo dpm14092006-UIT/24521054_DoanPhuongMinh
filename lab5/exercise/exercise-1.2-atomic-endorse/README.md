@@ -15,3 +15,5 @@ Set `MONGODB_URI` in `lab5/.env` to a replica-set MongoDB URI. The root server s
 ## Sprint 2 checkpoints
 
 The Reels feed calls the PATCH route. After configuring MongoDB, check that off-screen cards pause during scrolling and submit concurrent requests against one persisted reel; compare the final count with the number of successful responses.
+
+![Exercise 1.2](exercise-1.2.jpg)

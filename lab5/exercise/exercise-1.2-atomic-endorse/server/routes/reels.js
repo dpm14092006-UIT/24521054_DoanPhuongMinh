@@ -1,7 +1,7 @@
 import { Router } from "express";
 import mongoose from "mongoose";
 import { EvidenceReel } from "../models/EvidenceReel.js";
-import { demoReels } from "../../../../server/demoData.js";
+import { demoReels } from "../../../_shared/server/demoData.js";
 
 const router = Router();
 

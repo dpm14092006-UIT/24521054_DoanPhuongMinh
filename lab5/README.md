@@ -1,31 +1,25 @@
 # Lab 5 · Evidence Platform
 
-This project completes the eight in-class Exercises and combines their results in the three Sprint deliverables. The three take-home Homeworks are separate capstones in the supplied course material, so they are not represented as Exercises here.
+The eight numbered Exercises live in their own folders under exercise/. The integrated app and shared services are in exercise/_shared/. Each Exercise folder also contains its screenshot.
 
-Each directory under `exercise/` contains the implementation for one numbered Exercise. The shared Vite app and Express server compose those implementations into one runnable project, matching the assignment's inheritance model.
+## Run in PowerShell
 
-## Run
-
-Use Node.js 22 or later. Copy `.env.example` to `.env`, fill in only the services you have configured, then run:
-
-```powershell
+cd exercise
+Copy-Item .env.example .env
 npm install
 npm run dev:all
-```
 
-Open the Vite URL printed in the terminal. The dashboard and local reels preview work without external accounts. MongoDB, Firebase, and Pusher features become live when their server and browser environment variables are configured. The demo uses synthetic records and generated preview motion; it does not claim to contain verified player telemetry.
+Open the Vite URL printed in the terminal. The local dashboard and reels work in demo mode. MongoDB, Firebase, and Pusher require their own configuration.
 
 ## Exercises
 
-| Folder | Exercise |
-| --- | --- |
-| `exercise/exercise-0.1-split-context/` | Pure reducer and split Context |
-| `exercise/exercise-0.2-derived-pagination/` | Derived pagination and container queries |
-| `exercise/exercise-1.1-vertical-reels/` | Scroll-snap reels and IntersectionObserver lifecycle |
-| `exercise/exercise-1.2-atomic-endorse/` | Express 5, Mongoose 8, atomic `$inc` |
-| `exercise/exercise-2.1-auth-realtime/` | Firebase modular auth and leak-free Pusher hook |
-| `exercise/exercise-2.2-change-stream-chat/` | Token-verified chat API and MongoDB Change Stream |
-| `exercise/exercise-3.1-readonly-webmcp/` | Read-only evidence search tool |
-| `exercise/exercise-3.2-consent-agent-discovery/` | Consent gate, `llms.txt`, and modern UI |
+- Exercise 0.1 — exercise/exercise-0.1-split-context/
+- Exercise 0.2 — exercise/exercise-0.2-derived-pagination/
+- Exercise 1.1 — exercise/exercise-1.1-vertical-reels/
+- Exercise 1.2 — exercise/exercise-1.2-atomic-endorse/
+- Exercise 2.1 — exercise/exercise-2.1-auth-realtime/
+- Exercise 2.2 — exercise/exercise-2.2-change-stream-chat/
+- Exercise 3.1 — exercise/exercise-3.1-readonly-webmcp/
+- Exercise 3.2 — exercise/exercise-3.2-consent-agent-discovery/
 
-Read each folder's `README.md` in order. Root-level setup and verification notes are in `TASK_DECOMPOSITION.md` and `project-rules.md`.
+Shared app files are in exercise/_shared/. Workspace instructions and credentials template are in exercise/.

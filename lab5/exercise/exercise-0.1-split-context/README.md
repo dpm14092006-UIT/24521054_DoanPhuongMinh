@@ -11,3 +11,5 @@
 - The only DOM write is `document.documentElement.dataset.theme` in `AppProvider`'s `[state.theme]` Effect.
 - JSX uses `className`.
 - The Sprint 1 Profiler checkpoint is documented in the root task plan; it still needs a manual capture in React DevTools.
+
+![Exercise 0.1](exercise-0.1.jpg)

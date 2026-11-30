@@ -13,3 +13,5 @@
 `requestUserInteraction()` appears in the draft material, but current Chrome WebMCP exposes an execution signal and consequential annotations rather than a native user-interaction method. The tool therefore awaits the app-owned `client.requestUserInteraction()` wrapper, which opens the accessible approval dialog. The server still verifies Firebase authentication and validates every message. A browser's confirmation hint is not treated as a security boundary.
 
 The tool is registered only for a signed-in user and feature-detects WebMCP through the React hook. Browser discovery, rejection-without-POST, and approval-with-POST still need manual verification in a supported Chromium runtime with configured services.
+
+![Exercise 3.2](exercise-3.2.jpg)

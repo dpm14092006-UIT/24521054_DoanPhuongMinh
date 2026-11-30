@@ -10,3 +10,5 @@
 ## API compatibility
 
 The original slide shows `navigator.modelContext` and `unregisterTool()`. Current Chrome documentation uses `document.modelContext`, `inputSchema`, `annotations`, and an `AbortSignal` for unregistering. The React hook wraps that current lifecycle. WebMCP remains experimental; enable it in a supported Chromium build and use a secure context (localhost is suitable for local development) to verify discovery.
+
+![Exercise 3.1](exercise-3.1.jpg)

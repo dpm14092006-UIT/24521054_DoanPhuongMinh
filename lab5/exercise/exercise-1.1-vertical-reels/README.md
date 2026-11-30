@@ -10,3 +10,5 @@
 ## Media
 
 Add licensed or user-owned files under `public/videos/` and set the matching `videoUrl` in a real reel record. Synthetic previews and the sample telemetry label are not evidence of an actual match.
+
+![Exercise 1.1](exercise-1.1.jpg)
