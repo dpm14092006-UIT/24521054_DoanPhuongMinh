@@ -5,6 +5,7 @@ import ReelsFeed from "../exercise/exercise-1.1-vertical-reels/ReelsFeed.jsx";
 import { useAppDispatch, useAppState } from "../exercise/exercise-0.1-split-context/AppProvider.jsx";
 import LoginButton from "../exercise/exercise-2.1-auth-realtime/LoginButton.jsx";
 import ChatWorkspace from "../exercise/exercise-2.2-change-stream-chat/ChatWorkspace.jsx";
+import EvidenceMcpTool from "../exercise/exercise-3.1-readonly-webmcp/EvidenceMcpTool.jsx";
 
 export default function App() {
   const { activeTab } = useAppState();
@@ -25,6 +26,7 @@ export default function App() {
           <button type="button" aria-current={activeTab === "chat" ? "page" : undefined} onClick={() => dispatch({ type: "SET_TAB", payload: "chat" })}>Chat <span>03</span></button>
         </nav>
         <LoginButton />
+        <EvidenceMcpTool />
         <ThemeToggle />
       </header>
       {isDashboard ? (
