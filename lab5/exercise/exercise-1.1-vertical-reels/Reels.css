@@ -1,0 +1,47 @@
+.reels-workspace { margin-top: 50px; }
+.reels-intro { display: flex; align-items: end; justify-content: space-between; gap: 20px; }
+.reels-intro .eyebrow { margin: 0 0 8px; color: var(--muted); }
+.reels-intro h2 { margin: 0; display: flex; align-items: center; gap: 9px; font-size: clamp(1.5rem, 4vw, 2.2rem); letter-spacing: -0.05em; }
+.reels-intro h2 svg { color: var(--accent); }
+.reels-intro p:not(.eyebrow) { max-width: 530px; margin: 10px 0 0; color: var(--muted); line-height: 1.55; font-size: 0.88rem; }
+.reels-scroll-hint { display: inline-flex; flex: none; align-items: center; gap: 7px; color: var(--muted); font: 500 0.62rem "DM Mono", monospace; letter-spacing: 0.09em; }
+.reels-status, .reels-action-message { margin: 15px 0 11px; color: var(--muted); font: 400 0.68rem "DM Mono", monospace; }
+.reels-action-message { color: var(--accent); }
+.reels-feed { height: min(100dvh, 780px); min-height: 540px; overflow-y: auto; overscroll-behavior: contain; scroll-snap-type: y mandatory; scrollbar-width: thin; scrollbar-color: var(--line) transparent; }
+.reel-card { position: relative; width: min(100%, 570px); height: 100%; min-height: 540px; margin: 0 auto; overflow: hidden; isolation: isolate; border: 1px solid var(--line); border-radius: 22px; background: #111916; scroll-snap-align: start; scroll-snap-stop: always; }
+.reel-card__canvas { position: absolute; width: 1px; height: 1px; opacity: 0; pointer-events: none; }
+.reel-card__video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; background: radial-gradient(ellipse at 48% 48%, #365136, #15201c 54%, #111716); }
+.reel-card__shade { position: absolute; inset: 0; z-index: 1; background: linear-gradient(0deg, #0b100eeb, transparent 50%, #0b100e45); pointer-events: none; }
+.reel-card__metadata { position: absolute; z-index: 2; left: clamp(22px, 5vw, 42px); right: 92px; bottom: clamp(28px, 6vh, 54px); color: #f4f3ea; }
+.reel-card__eyebrow { display: flex; align-items: center; gap: 8px; margin: 0 0 11px; color: #d2e2c1; font: 500 0.63rem "DM Mono", monospace; letter-spacing: 0.12em; }
+.reel-card__eyebrow .live-dot { width: 7px; height: 7px; background: #c1f26e; }
+.reel-card__metadata h3 { margin: 0; font-size: clamp(1.7rem, 5vw, 2.8rem); line-height: 1.04; letter-spacing: -0.055em; }
+.reel-card__caption { margin: 10px 0 18px; color: #c3cbc3; font-size: 0.78rem; }
+.reel-card__marquee { width: min(100%, 270px); overflow: hidden; margin: -6px 0 14px; white-space: nowrap; }
+.reel-card__marquee-track { width: max-content; color: #d2e2c1; font: 500 0.56rem "DM Mono", monospace; letter-spacing: 0.11em; animation: review-marquee 16s linear infinite; }
+@keyframes review-marquee { to { transform: translateX(-50%); } }
+.reel-card__readouts { display: flex; gap: 10px; }
+.reel-card__readouts span { min-width: 100px; padding: 9px 11px; border: 1px solid #ffffff42; border-radius: 10px; background: #121a18aa; font: 600 0.9rem "DM Mono", monospace; backdrop-filter: blur(8px); }
+.reel-card__readouts small { display: block; margin-top: 4px; color: #b9c4ba; font-size: 0.52rem; font-weight: 400; letter-spacing: 0.08em; }
+.reel-card__controls { position: absolute; z-index: 2; right: 19px; bottom: clamp(30px, 6vh, 54px); display: flex; flex-direction: column; align-items: center; gap: 10px; }
+.reel-control { width: 44px; height: 44px; display: grid; place-items: center; padding: 0; border: 1px solid #ffffff55; border-radius: 50%; color: white; background: #18221dcc; backdrop-filter: blur(8px); }
+.reel-control:hover { border-color: #c1f26e; color: #c1f26e; }
+.reel-control[aria-pressed="true"] { color: #c1f26e; }
+.reel-control--static { cursor: default; }
+.reel-control--endorse { height: 58px; border-radius: 24px; display: flex; flex-direction: column; gap: 2px; font: 500 0.61rem "DM Mono", monospace; }
+.reel-card__message { position: absolute; z-index: 3; top: 18px; left: 18px; right: 18px; padding: 10px 12px; border: 1px solid #ffffff33; border-radius: 10px; color: white; background: #111916dc; font-size: 0.75rem; }
+.reel-card__demo { position: absolute; z-index: 2; top: 20px; right: 18px; color: #e4ebdb; font: 500 0.56rem "DM Mono", monospace; letter-spacing: 0.09em; }
+
+@media (max-width: 600px) {
+  .reels-workspace { margin-top: 38px; }
+  .reels-scroll-hint { display: none; }
+  .reels-feed { height: min(100dvh, 700px); min-height: 500px; }
+  .reel-card { min-height: 500px; border-radius: 16px; }
+  .reel-card__controls { right: 12px; }
+  .reel-card__metadata { right: 78px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .reel-card__video { scroll-snap-type: none; }
+  .reels-feed { scroll-behavior: auto; }
+}

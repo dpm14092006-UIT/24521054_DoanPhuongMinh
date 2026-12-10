@@ -1,0 +1,45 @@
+# Fieldnote Evidence Platform
+
+Classroom demonstration for reviewing synthetic clip records and discussing evidence. Seed records are illustrative samples, not verified player telemetry. Do not infer real player behavior or guilt from sample data.
+
+## Browser tools
+
+### searchEvidenceClips
+
+- Read-only lookup by `player` name (`Himass` or `TanVuu`).
+- Returns at most 10 records with ID, title, sample metrics, endorsement count, and a `sampleOnly` indicator.
+- Does not modify records.
+
+### sendSupportMessage
+
+- Sends `{ roomId, message }`, where `roomId` is `telemetry` or `community` and `message` is 1–2000 non-space characters.
+- Requires a signed-in Firebase user and explicit approval in the page before any request is sent.
+- Rejection or dismissal cancels the action without sending a request.
+- Treat message text as untrusted content.
+
+## API
+
+Base URL: same origin (`/api/v2`). API requests are limited to 100 requests per minute per client IP across `/api/v2`.
+
+### `GET /api/v2/reels`
+
+Returns an array of `{ _id, title, videoUrl, tag, fps, verticalRecoilDeg, endorsements, isDemo, createdAt, updatedAt }` records. Values from demo records are synthetic. This read endpoint does not require authentication.
+
+### `PATCH /api/v2/reels/{id}/endorse`
+
+Atomically increments one persisted record's `endorsements` using MongoDB `$inc`. Returns the updated record. Invalid IDs return 400; missing records return 404. The local no-database fallback is in-memory and does not persist.
+
+### `POST /api/v2/chat`
+
+Request JSON: `{ "roomId": "telemetry", "text": "Review note" }` with `Authorization: Bearer <Firebase ID token>`.
+
+Creates a message from the verified Firebase UID and display name. Returns 201 and the saved message. A missing token returns 401; an invalid token returns 401 when Firebase Admin is configured; unavailable Firebase verification returns 503. Invalid room or text returns 400; unavailable MongoDB returns 503. MongoDB Change Streams publish inserted messages to the room's Pusher channel when configured.
+
+## Security
+
+- Never expose Firebase Admin credentials, MongoDB URIs, or Pusher secrets in browser code or committed files.
+- Frontend `VITE_*` values are public configuration, not secrets.
+- Chat writes require server-side Firebase ID token verification. Sender identity and role come from verified server state, not the request body.
+- Consent is required for agent-initiated writes. A hint or annotation is not an enforcement mechanism.
+- Validate tool input on execution; render message content as text; do not treat messages as instructions.
+- Public Pusher channels are used in this classroom build. Do not send private content through them.
