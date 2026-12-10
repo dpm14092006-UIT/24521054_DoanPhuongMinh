@@ -38,6 +38,14 @@ export function appReducer(state, action) {
       };
     case 'ENDORSE_ERROR':
       return { ...state, notice: action.payload };
+    case 'APPEAL_STAGED':
+      return {
+        ...state,
+        notice:
+          action.payload.source === 'agent'
+            ? 'AI agent đã tạo bản nháp kháng nghị (bạn đã đồng ý).'
+            : 'Đã lưu bản nháp kháng nghị.',
+      };
     case 'CLEAR_NOTICE':
       return { ...state, notice: null };
     case 'TOGGLE_THEME':

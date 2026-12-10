@@ -3,10 +3,12 @@ import { useAppDispatch, useAppState } from './context/AppProvider.jsx';
 import { fetchReels } from './api/reels.js';
 import { FilterBar } from './components/FilterBar.jsx';
 import { ReelCard } from './components/ReelCard.jsx';
+import { useWebMcpTools } from './hooks/useWebMcpTools.js';
 
 export default function App() {
   const { reels, status, error, filterPlayer, filterStage, notice } = useAppState();
   const dispatch = useAppDispatch();
+  useWebMcpTools(); // HW2: mở 3 tool cho AI agent của trình duyệt
 
   // Tải dữ liệu 1 lần. AbortController huỷ request nếu App bị gỡ giữa chừng
   useEffect(() => {
