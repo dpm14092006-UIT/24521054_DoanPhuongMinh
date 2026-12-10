@@ -31,7 +31,8 @@ export async function registerTools(tools, signal) {
     try {
       await modelContext.registerTool(tool, { signal });
     } catch (err) {
-      console.warn(`WebMCP: không đăng ký được tool ${tool.name}`, err);
+      // Bị huỷ giữa chừng (StrictMode mount thử, hoặc unmount sớm) là bình thường: không cảnh báo
+      if (!signal.aborted) console.warn(`WebMCP: không đăng ký được tool ${tool.name}`, err);
     }
   }
   return true;
