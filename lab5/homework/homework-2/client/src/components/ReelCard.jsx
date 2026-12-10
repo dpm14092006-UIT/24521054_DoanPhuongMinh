@@ -3,6 +3,7 @@ import { useAppDispatch } from '../context/AppProvider.jsx';
 import { endorseReel } from '../api/reels.js';
 import { RecoilTelemetryHud } from './RecoilTelemetryHud.jsx';
 import { TelemetryTicker } from './TelemetryTicker.jsx';
+import { AppealDialog } from './AppealDialog.jsx';
 
 export function ReelCard({ reel }) {
   const dispatch = useAppDispatch();
@@ -11,6 +12,7 @@ export function ReelCard({ reel }) {
   const [isPlaying, setIsPlaying] = useState(false);
   const [muted, setMuted] = useState(true); // tắt tiếng sẵn để trình duyệt cho tự phát
   const [sending, setSending] = useState(false);
+  const [appealOpen, setAppealOpen] = useState(false); // HW2
 
   // Tự phát khi clip hiện >= 75% màn hình, tự dừng khi lướt qua
   useEffect(() => {
@@ -100,6 +102,10 @@ export function ReelCard({ reel }) {
           disabled={sending} onClick={handleEndorse}>
           ✊<span className="endorse-count">{reel.endorsements}</span>
         </button>
+        <button type="button" className="icon-btn" aria-label="Soạn kháng nghị"
+          aria-haspopup="dialog" onClick={() => setAppealOpen(true)}>
+          📝
+        </button>
       </div>
 
       <TelemetryTicker
@@ -110,6 +116,7 @@ export function ReelCard({ reel }) {
           '#JusticeForHimassTanVuu',
         ]}
       />
+      <AppealDialog reel={reel} open={appealOpen} onClose={() => setAppealOpen(false)} />
     </article>
   );
 }
