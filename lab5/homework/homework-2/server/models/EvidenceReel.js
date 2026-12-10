@@ -9,6 +9,7 @@ const evidenceReelSchema = new mongoose.Schema(
     serverZone: { type: String, enum: ['AS', 'KR', 'SEA'], default: 'AS' },
     videoUrl: { type: String, required: true },
     caseNote: { type: String, default: '' },
+    recordedAt: { type: Date, required: true }, // HW2: thời điểm quay clip (mô phỏng)
     // Telemetry hiển thị trên HUD (số liệu MÔ PHỎNG)
     fps: { type: Number, required: true, default: 60 },
     verticalRecoilDeg: { type: Number, required: true },
