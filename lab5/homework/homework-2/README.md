@@ -66,7 +66,9 @@ Nguồn: Chrome – WebMCP API updates, Chrome – Imperative API, WebMCP propos
 
 ## Kết quả kiểm tra
 
-Chạy với MongoDB cục bộ, tool được gọi qua `execute` giống cách Inspector gọi.
+Chạy trên **Chrome 159 thật** (profile riêng, bật `#enable-webmcp-testing` ở chrome://flags) với MongoDB cục bộ. Tool được liệt kê bằng `document.modelContext.getTools()` và chạy bằng `document.modelContext.executeTool(tool, input)`, là API gốc của Chrome.
+
+> Lưu ý thực tế: khi tool ném lỗi, Chrome 159 chỉ trả về `Tool execution failed.` cho bên gọi `executeTool`, không kèm lý do (vd `User declined`, `Invalid input — ...`). Lý do chi tiết chỉ thấy khi chạy `execute` trực tiếp. Bằng chứng tool đã chặn đúng là: hộp xác nhận không hiện và database không có bản nháp mới.
 
 | Kiểm tra | Kết quả |
 |---|---|
