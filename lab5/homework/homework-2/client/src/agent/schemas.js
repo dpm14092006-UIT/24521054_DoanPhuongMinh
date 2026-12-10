@@ -2,7 +2,8 @@ import { z } from 'zod';
 
 const reelId = z
   .string()
-  .regex(/^[a-f0-9]{24}$/i, 'reelId phải là MongoDB ObjectId (24 ký tự hex)')
+  // Ghi rõ A-F thay vì cờ /i: z.toJSONSchema() bỏ mất cờ /i nên pattern cho agent sẽ lệch
+  .regex(/^[a-fA-F0-9]{24}$/, 'reelId phải là MongoDB ObjectId (24 ký tự hex)')
   .describe('The _id of an evidence reel, e.g. from GET /api/v2/reels');
 
 // Input của 2 tool chỉ đọc
