@@ -11,3 +11,13 @@
 9. List dùng `key={_id}`, không dùng index.
 10. Không dùng thư viện đã chết (`react-ticker`, `@material-ui`). Marquee làm bằng CSS `@keyframes` + `translate3d`, tắt khi `prefers-reduced-motion`.
 11. Commit nhỏ theo từng bước (atomic commits).
+
+## Bổ sung cho HW2 (WebMCP)
+
+12. Không import `@webmcp/runtime` (không tồn tại). Lấy WebMCP qua `document.modelContext`, dự phòng `navigator.modelContext`.
+13. Tool khai báo `inputSchema` (không phải `parameters`) và `annotations: { readOnlyHint, consequentialHint }`.
+14. Mọi tool kiểm tra input bằng Zod trong `execute`; không tin `inputSchema` tự kiểm tra.
+15. Thứ tự trong tool ghi: Zod → chặn injection + làm sạch → hỏi người → chỉ khi Đồng ý mới gọi API → báo lên giao diện.
+16. Đăng ký tool trong `useEffect`, gỡ bằng `AbortController.abort()` khi unmount.
+17. Server kiểm tra lại mọi thứ (Zod `.strict()`, 422 injection, rate limit 100/phút); không tin frontend hay agent.
+18. Không dùng `dangerouslySetInnerHTML`; nội dung từ agent luôn in qua React để được escape.

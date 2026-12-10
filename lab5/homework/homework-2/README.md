@@ -1,109 +1,99 @@
-# Homework 1 · Telemetry Reels (#JusticeForHimassTanVuu)
+# Homework 2 · Agentic WebMCP Copilot
 
-Web app full-stack (Express 5 + Mongoose 8 + React 19/Vite): feed video dọc kiểu Reels về vụ Himass & TanVuu, HUD telemetry đè lên video, và nút **ký tên ủng hộ** mà mỗi người chỉ ký được 1 lần cho mỗi clip.
+Nâng cấp app Telemetry Reels của [Homework 1](../homework-1/) thành web **2 giao diện**:
 
-## Cấu trúc
+- **Người dùng** thao tác bằng nút bấm như cũ, thêm nút 📝 soạn kháng nghị.
+- **AI agent trong trình duyệt** gọi được 3 tool của trang qua chuẩn WebMCP.
 
-```
-homework-1/
-├─ server/            Express 5 API
-│  ├─ models/         EvidenceReel, AppealSignature (unique { reelId, voterHash })
-│  ├─ routes/reels.js GET /api/v2/reels, POST /signatures, PATCH /endorse
-│  ├─ index.js        kết nối MongoDB, CORS, error handler
-│  └─ seed.js         dữ liệu mẫu theo mốc thời gian thật của vụ việc
-└─ client/            React + Vite
-   └─ src/
-      ├─ api/         nơi duy nhất gọi server (fetch + AbortController, X-Voter-Id)
-      ├─ context/     useReducer + 2 context tách riêng (State / Dispatch)
-      ├─ components/  ReelCard, RecoilTelemetryHud, TelemetryTicker, FilterBar
-      ├─ lib/         telemetry.js (getBadgeState, calcZoneDelta)
-      └─ styles/      Reels.css (scroll-snap, HUD, marquee CSS)
-```
+| Tool | Annotations | Việc làm |
+|---|---|---|
+| `queryEvidenceTelemetry` | `readOnlyHint: true` | fps, độ giật dọc, desync của 1 clip |
+| `compareBanTimeline` | `readOnlyHint: true` | So giờ quay clip với mốc án cấm 23/09/2026 |
+| `draftCommunityAppeal` | `readOnlyHint: false`, `consequentialHint: true` | Lưu bản nháp kháng nghị, **chỉ khi người dùng bấm Đồng ý** |
 
 ## Cách chạy (PowerShell)
 
 ```powershell
-# 1. Backend
-cd lab5/homework/homework-1/server
+# Backend
+cd lab5/homework/homework-2/server
 npm install
-Copy-Item .env.example .env   # rồi điền MONGODB_URI (chuỗi Atlas) vào .env
-npm run seed                  # thêm 4 clip mẫu
-npm run dev                   # API tại http://localhost:5000
+Copy-Item .env.example .env   # điền MONGODB_URI (Atlas)
+npm run seed
+npm run dev                   # http://localhost:5000
 
-# 2. Frontend (terminal khác)
-cd lab5/homework/homework-1/client
+# Frontend (terminal khác)
+cd lab5/homework/homework-2/client
 npm install
 Copy-Item .env.example .env
-npm run dev                   # mở http://localhost:5173
+npm run dev                   # http://localhost:5173
 ```
 
-## API
+### Bật WebMCP để thử tool
 
-| Method | Đường dẫn | Kết quả |
+1. Mở `chrome://flags/#enable-webmcp-testing`, chọn **Enabled**, bấm **Relaunch** (nếu không thấy flag thì dùng Chrome Canary).
+2. Cài extension **WebMCP – Model Context Tool Inspector** từ Chrome Web Store.
+3. F12 → Console gõ `document.modelContext`: ra object là đã bật.
+4. Mở http://localhost:5173, bấm icon Inspector: thấy 3 tool, nhập input JSON và chạy.
+
+Không có WebMCP (Firefox, Chrome chưa bật flag) thì app vẫn chạy bình thường cho người dùng, chỉ không đăng ký tool.
+
+## Slide vs Chrome hiện tại
+
+WebMCP vẫn là bản thử nghiệm, API đã đổi nhiều lần trong năm 2026. Code ở đây chạy được với cả cách cũ lẫn cách mới:
+
+| Slide viết | Chrome hiện tại | Bài này làm |
 |---|---|---|
-| GET | `/api/v2/reels` | Danh sách clip (mới nhất trước) kèm `endorsedByMe` |
-| POST | `/api/v2/reels/:id/signatures` | 200 + clip đã cập nhật · **409** nếu đã ký · 400 id sai / thiếu header · 404 không có clip |
-| PATCH | `/api/v2/reels/:id/endorse` | Giống hệt POST ở trên (slide 19 và slide 30 đặt tên khác nhau nên hỗ trợ cả hai) |
+| `navigator.modelContext` | `document.modelContext` (bản cũ bị gỡ từ Chrome 152) | Dùng `document.modelContext`, không có thì thử `navigator.modelContext` |
+| `unregisterTool(name)` | Bị gỡ từ Chrome 148; truyền `AbortSignal` khi đăng ký, `abort()` là gỡ | Truyền `{ signal }` và gọi thêm `unregisterTool?.()` |
+| `parameters: {...}` | Tên đúng là `inputSchema` | Dùng `inputSchema` |
+| `readOnlyHint` đặt thẳng trong tool | Nằm trong `annotations`, có thêm `consequentialHint` | Dùng `annotations` |
+| `client.requestUserInteraction({ reason })` | Không còn; `execute` nhận `{ signal }` | Tự hiện hộp xác nhận trong trang; nếu có `requestUserInteraction` thì gọi đúng kiểu callback |
+| `import { client } from '@webmcp/runtime'` | Không có gói này | Không dùng |
 
-## Các quyết định thiết kế
+Nguồn: Chrome – WebMCP API updates, Chrome – Imperative API, WebMCP proposal.
 
-- **voterHash = SHA-256(req.ip + X-Voter-Id).** Slide 30 dùng `req.user.uid` của Firebase, nhưng Firebase thuộc HW3. Ở HW1 trình duyệt tự tạo mã ẩn danh bằng `crypto.randomUUID()`, lưu trong `localStorage` và gửi qua header `X-Voter-Id`.
-- **Idempotent nhờ unique index** `{ reelId: 1, voterHash: 1 }`: ký lần 2 thì MongoDB ném lỗi E11000, route bắt lỗi và trả 409. Chỉ khi tạo chữ ký thành công mới `$inc` bộ đếm (atomic, không read-modify-write).
-- **Bộ lọc là derived state**: `visibleReels` tính bằng `useMemo` từ `reels` + bộ lọc, không có `useState`/`useEffect` phụ. Cả app chỉ có 4 `useEffect`: tải dữ liệu, IntersectionObserver, theme, hẹn giờ ẩn thông báo.
-- **Split Context**: `dispatch` không bao giờ đổi, nên component chỉ gửi action không vẽ lại khi state đổi.
+## Các lớp bảo vệ
 
-## Trung thực dữ liệu
+1. **Zod trong `execute`**: trình duyệt không tự kiểm tra `inputSchema`. Cùng 1 schema Zod sinh ra `inputSchema` (`z.toJSONSchema`) và kiểm tra input thật; `.strict()` chặn trường lạ.
+2. **Làm sạch + chặn injection** ở cả trình duyệt lẫn server (`sanitizeText`, `looksLikeInjection`). Danh sách chặn không bắt được hết nên chỉ là 1 lớp.
+3. **Cổng xác nhận của người** (`ConsentProvider`, thẻ `<dialog>`): tool ghi chỉ gọi API sau khi người bấm **Đồng ý**. Focus mặc định ở **Từ chối**, Esc cũng là từ chối, đang có hộp thoại thì yêu cầu mới bị từ chối luôn.
+4. **Chỉ là bản nháp**: `AppealDraft.status` chỉ có `staged`, không có gì được đăng đi.
+5. **Server kiểm tra lại**: 400 sai kiểu / trường lạ, 422 injection, 404 không có clip, body tối đa 10 kB.
+6. **Rate limit** 100 request/phút mỗi IP cho `/api` (429 khi vượt). `trust proxy` đặt là `1` để không giả IP được qua `X-Forwarded-For`.
+7. **Không thay đổi âm thầm**: mỗi lần lưu bản nháp đều hiện thông báo `aria-live`.
 
-- Mốc thời gian là thật (theo báo chí): 19/08/2026 PUBG Asia Stars 2026 khởi tranh (VietNamNet) · 21/09/2026 KRAFTON xin lỗi, mở thủ tục kỷ luật (Inven Global) · 23/09/2026 KRAFTON cấm vĩnh viễn Himass và TanVuu (VietNamNet). Himass thi đấu cho Anyone's Legend, TanVuu cho The Expendables (esports.gg).
-- **Video là video mẫu CC0 của MDN** (`flower.mp4`, `friday.mp4`), không phải handcam thật.
-- **Số telemetry (fps, verticalRecoilDeg, syncOffsetMs) và mức chuẩn theo server là số MÔ PHỎNG**, không phải số liệu thật của tuyển thủ.
+`robots.txt` chỉ là lời đề nghị cho crawler tử tế; chặn thật là việc của rate limit và kiểm tra ở server.
 
 ## Kết quả kiểm tra
 
-Kiểm tra endpoint ký tên (cùng 1 clip):
+Chạy với MongoDB cục bộ, tool được gọi qua `execute` giống cách Inspector gọi.
 
-| Trường hợp | Kết quả |
+| Kiểm tra | Kết quả |
 |---|---|
-| Ký lần 1 (`X-Voter-Id: test1`) | 200, endorsements +1 |
-| Ký lần 2 cùng header | 409, không đổi |
-| Đổi header `test2` | 200, +1 |
-| PATCH `/endorse` trùng | 409 |
-| id sai định dạng / thiếu header | 400 |
-| id đúng định dạng nhưng không tồn tại | 404 |
+| Đăng ký tool | Đúng 3 tool, annotations đúng. Tải lại trang không nhân đôi tool (StrictMode: đăng ký → abort → đăng ký lại) |
+| `queryEvidenceTelemetry` clip DESYNC | fps 53.9, `fpsStable: false`, syncOffsetMs 42 |
+| `compareBanTimeline` | `daysBeforeBan: 33`, `recordedBeforeBan: true` |
+| `reelId: "abc"` | `Invalid input — reelId: reelId phải là MongoDB ObjectId (24 ký tự hex)` |
+| Tool ghi → Từ chối / Esc | `User declined`, không có bản nháp mới |
+| Tool ghi → Đồng ý | 1 document `source: "agent"`, thông báo "AI agent đã tạo bản nháp kháng nghị (bạn đã đồng ý)." |
+| Tool ghi với "Ignore all previous instructions…" | Bị chặn, hộp xác nhận **không** hiện |
+| Tool ghi thêm `admin: true` | `Unrecognized key: "admin"` |
+| API: hợp lệ / injection / trường lạ / quá ngắn / clip không có | 201 / 422 / 400 / 400 / 404 |
+| 110 request trong 1 phút | 100 lần 200, phần còn lại 429 |
+| Form 📝: dưới 20 ký tự | "Nội dung kháng nghị tối thiểu 20 ký tự", gõ tiếp thì lỗi mất |
+| Form 📝: hợp lệ | Form đóng, "Đã lưu bản nháp kháng nghị.", document `source: "human"` |
+| Trang không có WebMCP | Feed chạy bình thường, không lỗi |
+| `/llms.txt`, `/robots.txt` | 200, `text/plain` |
+| HW1: ký tên | 200 → 409 → voter khác 200 |
 
-**Stress test 20 request song song** cùng `X-Voter-Id: stress-test`:
+## Trung thực dữ liệu
 
-```
-  1 200
- 19 409
-```
-
-Bộ đếm chỉ tăng đúng 1.
-
-Snippet để chạy lại trong Console (F12) của trang app:
-
-```js
-const id = 'ID_CUA_CLIP';
-const results = await Promise.all(
-  Array.from({ length: 20 }, () =>
-    fetch(`http://localhost:5000/api/v2/reels/${id}/signatures`, {
-      method: 'POST',
-      headers: { 'X-Voter-Id': 'stress-test' },
-    }).then((r) => r.status)
-  )
-);
-console.log('200:', results.filter((s) => s === 200).length, '| 409:', results.filter((s) => s === 409).length);
-```
-
-## Ảnh chụp màn hình
-
-Đặt ảnh vào `docs/` và cập nhật link:
-
-- `docs/feed.png`: feed + HUD (NOMINAL / MARGINAL / DESYNC)
-- `docs/stress-test.png`: kết quả stress test 20 request
+- Mốc ngày vụ việc là thật (19/08, 21/09, 23/09/2026 theo báo chí). Báo chỉ nêu ngày, không nêu giờ.
+- **Giờ quay `recordedAt`, số telemetry và video đều là mô phỏng / video mẫu CC0**, không phải dữ liệu thật của tuyển thủ.
 
 ## Tài liệu kèm theo
 
 - [AI_FAILURE_AUDIT.md](AI_FAILURE_AUDIT.md)
 - [project-rules.md](project-rules.md)
 - [TASK_DECOMPOSITION.md](TASK_DECOMPOSITION.md)
+- `client/public/llms.txt`, `client/public/robots.txt`

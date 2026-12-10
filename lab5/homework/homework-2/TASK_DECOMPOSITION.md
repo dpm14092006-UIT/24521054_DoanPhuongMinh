@@ -1,15 +1,13 @@
-# Task decomposition · HW1
+# Task decomposition · HW2
 
 | Bước | Nội dung | Trạng thái |
 |---|---|---|
-| 0 | Cài Node, VS Code, Git, MongoDB Atlas | ✅ |
-| 1 | Scaffold `server/` + `client/`, `.gitignore` | ✅ |
-| 2 | Kết nối MongoDB, model `EvidenceReel` + `AppealSignature` (unique index) | ✅ |
-| 3 | Route ký tên idempotent (POST `/signatures` + PATCH `/endorse`, 400/404/409) | ✅ |
-| 4 | `seed.js` với mốc thời gian thật, telemetry mô phỏng | ✅ |
-| 5 | `useReducer` + Split Context (State / Dispatch) | ✅ |
-| 6 | Feed dọc 100dvh, scroll-snap, IntersectionObserver 0.75, AbortController | ✅ |
-| 7 | HUD telemetry (NOMINAL / MARGINAL / DESYNC) + marquee CSS | ✅ |
-| 8 | Lọc theo người chơi / vòng đấu bằng derived state | ✅ |
-| 9 | Nút ký tên, xử lý 409, thông báo `aria-live` | ✅ |
-| 10 | README, audit, chấm thử rubric, video demo | ⏳ còn ảnh chụp + video demo |
+| 0 | Bật flag WebMCP, cài Inspector; copy HW1, cài `zod`, `express-rate-limit` | ✅ (flag + Inspector làm trên máy) |
+| 1 | `AppealDraft`, `recordedAt`, `caseTimeline.js`, `sanitize.js` | ✅ |
+| 2 | 3 endpoint agent, Zod ở server, rate limit 100/phút | ✅ |
+| 3 | Schema Zod dùng chung + `toInputSchema` + sanitize phía client | ✅ |
+| 4 | `ConsentProvider` (human-in-the-loop) | ✅ |
+| 5 | Đăng ký 3 tool WebMCP, gỡ khi unmount | ✅ |
+| 6 | Form 📝 cho người (dual interface) | ✅ |
+| 7 | `llms.txt`, `robots.txt` | ✅ |
+| 8 | Chấm thử, README, audit | ✅ · ⏳ còn video demo với Chrome thật + Inspector |
