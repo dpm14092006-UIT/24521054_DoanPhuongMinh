@@ -108,3 +108,32 @@ body { margin: 0; background: var(--bg); color: var(--text); }
   position: absolute; width: 1px; height: 1px; overflow: hidden;
   clip: rect(0 0 0 0); white-space: nowrap;
 }
+
+/* ---------- HW2: hộp xác nhận (consent) + form kháng nghị ---------- */
+.consent-dialog {
+  width: min(92vw, 440px);
+  border: none;
+  border-radius: 12px;
+  padding: 20px;
+  background: #0f172a;
+  color: var(--text);
+}
+.consent-dialog::backdrop { background: rgba(0, 0, 0, 0.7); }
+.consent-dialog h2 { margin-top: 0; font-size: 1.15rem; }
+.consent-details { display: grid; gap: 6px; margin: 12px 0; }
+.consent-details div { display: grid; grid-template-columns: 9rem 1fr; gap: 8px; }
+.consent-details dt { color: var(--muted); }
+.consent-details dd { margin: 0; overflow-wrap: anywhere; }
+.consent-dialog label { display: block; margin-bottom: 6px; }
+.consent-dialog textarea {
+  width: 100%; padding: 8px; border-radius: 8px; border: 1px solid var(--muted);
+  background: #020617; color: var(--text); font: inherit;
+}
+.consent-actions { display: flex; justify-content: flex-end; gap: 8px; margin-top: 16px; }
+.btn {
+  min-height: 44px; padding: 0 16px; border-radius: 8px; border: 1px solid var(--muted);
+  background: transparent; color: var(--text); font: inherit; cursor: pointer;
+}
+.btn--primary { background: var(--accent); border-color: var(--accent); color: #111; font-weight: 700; }
+.btn:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+.form-error { color: #fca5a5; margin: 8px 0 0; }

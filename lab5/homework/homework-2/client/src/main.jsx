@@ -1,13 +1,16 @@
 import { StrictMode } from 'react';
 import { createRoot } from 'react-dom/client';
 import { AppProvider } from './context/AppProvider.jsx';
+import { ConsentProvider } from './agent/ConsentProvider.jsx';
 import App from './App.jsx';
 import './styles/Reels.css';
 
 createRoot(document.getElementById('root')).render(
   <StrictMode>
     <AppProvider>
-      <App />
+      <ConsentProvider>
+        <App />
+      </ConsentProvider>
     </AppProvider>
   </StrictMode>
 );
