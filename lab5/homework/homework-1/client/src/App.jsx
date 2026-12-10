@@ -5,7 +5,7 @@ import { FilterBar } from './components/FilterBar.jsx';
 import { ReelCard } from './components/ReelCard.jsx';
 
 export default function App() {
-  const { reels, status, error, filterPlayer, filterStage } = useAppState();
+  const { reels, status, error, filterPlayer, filterStage, notice } = useAppState();
   const dispatch = useAppDispatch();
 
   // Tải dữ liệu 1 lần. AbortController huỷ request nếu App bị gỡ giữa chừng
@@ -19,6 +19,13 @@ export default function App() {
       });
     return () => controller.abort();
   }, [dispatch]);
+
+  // Tự ẩn thông báo sau 3 giây
+  useEffect(() => {
+    if (!notice) return;
+    const t = setTimeout(() => dispatch({ type: 'CLEAR_NOTICE' }), 3000);
+    return () => clearTimeout(t);
+  }, [notice, dispatch]);
 
   // DERIVED STATE: tính ngay khi render.
   // KHÔNG lưu kết quả lọc vào useState, KHÔNG dùng useEffect thứ hai để lọc.
@@ -50,6 +57,10 @@ export default function App() {
           <ReelCard key={reel._id} reel={reel} />
         ))}
       </main>
+
+      <div className="toast" role="status" aria-live="polite">
+        {notice}
+      </div>
     </>
   );
 }
