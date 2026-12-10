@@ -1,4 +1,4 @@
-const API_URL = import.meta.env.VITE_API_URL ?? 'http://localhost:5000';
+export const API_URL = import.meta.env.VITE_API_URL ?? 'http://localhost:5000';
 
 // Mã ẩn danh của trình duyệt này, lưu trong localStorage
 export function getVoterId() {
