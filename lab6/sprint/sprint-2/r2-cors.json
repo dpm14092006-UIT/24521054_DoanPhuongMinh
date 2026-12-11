@@ -1,0 +1,1 @@
+[{ "AllowedOrigins": ["http://localhost:5173"], "AllowedMethods": ["PUT", "GET"], "AllowedHeaders": ["Content-Type"] }]
