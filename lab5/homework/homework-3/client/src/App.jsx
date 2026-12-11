@@ -85,10 +85,10 @@ export default function App() {
           {status === 'ready' && visibleReels.length === 0 && (
             <p className="feed-message">Không có clip nào khớp bộ lọc.</p>
           )}
-        {visibleReels.map((reel) => (
-          <ReelCard key={reel._id} reel={reel} />
-        ))}
-      </main>
+          {visibleReels.map((reel) => (
+            <ReelCard key={reel._id} reel={reel} />
+          ))}
+        </main>
       )}
 
       <div className="toast" role="status" aria-live="polite">

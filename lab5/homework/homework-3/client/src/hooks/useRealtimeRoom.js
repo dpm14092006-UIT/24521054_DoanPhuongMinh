@@ -15,7 +15,11 @@ export function useRealtimeRoom(roomId) {
       return;
     }
 
-    const pusher = new Pusher(key, { cluster: import.meta.env.VITE_PUSHER_CLUSTER });
+    const wsHost = import.meta.env.VITE_PUSHER_HOST; // tuỳ chọn, chỉ để test cục bộ
+    const pusher = new Pusher(key, {
+      cluster: import.meta.env.VITE_PUSHER_CLUSTER,
+      ...(wsHost && { wsHost, wsPort: Number(import.meta.env.VITE_PUSHER_PORT), forceTLS: false, enabledTransports: ['ws'] }),
+    });
     const channelName = `room-${roomId}`;
     const channel = pusher.subscribe(channelName);
     channel.bind('new-message', (data) => {
