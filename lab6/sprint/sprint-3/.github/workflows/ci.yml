@@ -1,0 +1,17 @@
+# Bản tham chiếu: khi đưa lên GitHub, đặt file này ở <repo>/.github/workflows/ci.yml
+name: CI
+on: [push, pull_request]
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: lab6/sprint/sprint-3/client
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 20, cache: npm, cache-dependency-path: lab6/sprint/sprint-3/client/package-lock.json }
+      - run: npm ci
+      - run: npm run typecheck
+      - run: npm run test
+      - run: npx playwright install --with-deps chromium && npx playwright test
