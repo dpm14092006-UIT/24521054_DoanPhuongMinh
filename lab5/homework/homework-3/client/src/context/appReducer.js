@@ -6,7 +6,21 @@ export const initialState = {
   filterPlayer: 'ALL', // 'ALL' | 'Himass' | 'TanVuu'
   filterStage: 'ALL',
   notice: null, // thông báo ngắn cho người dùng
+  // HW3: chat
+  view: 'reels', // 'reels' | 'chat'
+  activeRoom: 'appeal-hub',
+  messages: [],
+  chatStatus: 'idle', // 'idle' | 'loading' | 'ready' | 'error'
+  chatError: null,
 };
+
+// Gộp 2 danh sách tin nhắn, bỏ trùng theo _id, xếp cũ -> mới.
+// Cần vì 1 tin có thể đến 2 lần: từ response POST và từ Pusher.
+function mergeMessages(current, incoming) {
+  const byId = new Map();
+  for (const m of [...current, ...incoming]) byId.set(m._id, m);
+  return [...byId.values()].sort((a, b) => new Date(a.createdAt) - new Date(b.createdAt));
+}
 
 // Reducer THUẦN: chỉ nhận state + action, trả về state mới.
 // Không gọi API, không đụng DOM ở đây.
@@ -46,6 +60,24 @@ export function appReducer(state, action) {
             ? 'AI agent đã tạo bản nháp kháng nghị (bạn đã đồng ý).'
             : 'Đã lưu bản nháp kháng nghị.',
       };
+    case 'SET_VIEW':
+      return { ...state, view: action.payload };
+    case 'SET_ROOM':
+      return { ...state, activeRoom: action.payload, messages: [], chatStatus: 'idle', chatError: null };
+    case 'MESSAGES_LOADING':
+      return { ...state, chatStatus: 'loading', chatError: null };
+    case 'MESSAGES_LOADED':
+      if (action.payload.roomId !== state.activeRoom) return state; // kết quả của phòng cũ: bỏ
+      return {
+        ...state,
+        chatStatus: 'ready',
+        messages: mergeMessages(state.messages, action.payload.messages),
+      };
+    case 'MESSAGES_ERROR':
+      return { ...state, chatStatus: 'error', chatError: action.payload };
+    case 'APPEND_MESSAGE':
+      if (action.payload.roomId !== state.activeRoom) return state; // tin của phòng khác: bỏ
+      return { ...state, messages: mergeMessages(state.messages, [action.payload]) };
     case 'CLEAR_NOTICE':
       return { ...state, notice: null };
     case 'TOGGLE_THEME':
