@@ -4,9 +4,11 @@ import { fetchReels } from './api/reels.js';
 import { FilterBar } from './components/FilterBar.jsx';
 import { ReelCard } from './components/ReelCard.jsx';
 import { useWebMcpTools } from './hooks/useWebMcpTools.js';
+import { AuthButton } from './components/AuthButton.jsx';
+import { ChatWorkspace } from './components/chat/ChatWorkspace.jsx';
 
 export default function App() {
-  const { reels, status, error, filterPlayer, filterStage, notice } = useAppState();
+  const { reels, status, error, filterPlayer, filterStage, notice, view } = useAppState();
   const dispatch = useAppDispatch();
   useWebMcpTools(); // HW2: mở 3 tool cho AI agent của trình duyệt
 
@@ -42,27 +44,56 @@ export default function App() {
     [reels, filterPlayer, filterStage]
   );
 
+  const isChat = view === 'chat';
+
   return (
-    <>
+    <div className={isChat ? 'app-shell app-shell--chat' : 'app-shell'}>
       <header className="app-header">
-        <h1 className="app-title">#JusticeForHimassTanVuu</h1>
-        <FilterBar stages={stages} />
+        <div className="header-row">
+          <h1 className="app-title">#JusticeForHimassTanVuu</h1>
+          <AuthButton />
+        </div>
+        <nav className="view-nav" aria-label="Chọn màn hình">
+          <button
+            type="button"
+            className="chip"
+            aria-pressed={!isChat}
+            onClick={() => dispatch({ type: 'SET_VIEW', payload: 'reels' })}
+          >
+            🎬 Reels
+          </button>
+          <button
+            type="button"
+            className="chip"
+            aria-pressed={isChat}
+            onClick={() => dispatch({ type: 'SET_VIEW', payload: 'chat' })}
+          >
+            💬 Chat
+          </button>
+        </nav>
+        {!isChat && <FilterBar stages={stages} />}
       </header>
 
-      <main className="reels-feed">
-        {status === 'loading' && <p className="feed-message">Đang tải clip…</p>}
-        {status === 'error' && <p className="feed-message" role="alert">{error}</p>}
-        {status === 'ready' && visibleReels.length === 0 && (
-          <p className="feed-message">Không có clip nào khớp bộ lọc.</p>
-        )}
+      {isChat ? (
+        <main className="chat-page">
+          <ChatWorkspace />
+        </main>
+      ) : (
+        <main className="reels-feed">
+          {status === 'loading' && <p className="feed-message">Đang tải clip…</p>}
+          {status === 'error' && <p className="feed-message" role="alert">{error}</p>}
+          {status === 'ready' && visibleReels.length === 0 && (
+            <p className="feed-message">Không có clip nào khớp bộ lọc.</p>
+          )}
         {visibleReels.map((reel) => (
           <ReelCard key={reel._id} reel={reel} />
         ))}
       </main>
+      )}
 
       <div className="toast" role="status" aria-live="polite">
         {notice}
       </div>
-    </>
+    </div>
   );
 }

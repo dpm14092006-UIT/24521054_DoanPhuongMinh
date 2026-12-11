@@ -47,7 +47,7 @@ body { margin: 0; background: var(--bg); color: var(--text); }
 
 /* HUD telemetry */
 .hud-overlay {
-  position: absolute; top: 176px; /* nằm dưới header + bộ lọc */ left: 12px;
+  position: absolute; top: 232px; /* nằm dưới header + nút chuyển màn hình + bộ lọc (HW3 header cao hơn) */ left: 12px;
   padding: 8px 12px; border-radius: 8px; background: var(--panel);
   font-family: ui-monospace, 'Cascadia Code', monospace; font-size: 0.85rem;
 }
@@ -137,3 +137,15 @@ body { margin: 0; background: var(--bg); color: var(--text); }
 .btn--primary { background: var(--accent); border-color: var(--accent); color: #111; font-weight: 700; }
 .btn:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
 .form-error { color: #fca5a5; margin: 8px 0 0; }
+
+/* ---------- HW3: header có đăng nhập + chuyển Reels / Chat ---------- */
+.header-row { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; }
+.header-row .app-title { margin: 0; }
+.auth-box { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.auth-name { font-size: 0.9rem; color: var(--muted); max-width: 40vw; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.view-nav { display: flex; gap: 8px; margin: 8px 0; }
+
+/* Màn hình chat: header nằm trên, khung chat lấp phần còn lại */
+.app-shell--chat { display: flex; flex-direction: column; height: 100dvh; }
+.app-shell--chat .app-header { position: static; background: var(--panel); }
+.chat-page { flex: 1; min-height: 0; display: flex; }
