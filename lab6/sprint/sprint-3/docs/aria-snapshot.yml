@@ -1,0 +1,30 @@
+- main:
+  - heading "#JusticeForHimassTanVuu" [level=1]
+  - dialog:
+    - text: Username
+    - textbox "Username"
+    - text: Email
+    - textbox "Email"
+    - text: Password
+    - textbox "Password"
+    - button "Đăng ký"
+  - navigation "Nhật ký sự cố người chơi":
+    - list:
+      - listitem:
+        - button "Xem story của Himass": Himass
+      - listitem:
+        - button "Xem story của TanVuu": TanVuu
+  - text: Mô tả bằng chứng
+  - textbox "Mô tả bằng chứng" [required]
+  - text: Ảnh
+  - button "Ảnh"
+  - progressbar "Tiến trình tải lên"
+  - button "Đăng" [disabled]
+  - region "Bảng tin bằng chứng":
+    - article:
+      - strong: tester
+      - img "bằng chứng"
+      - paragraph: bằng chứng
+      - button "Thích": ♡ Like
+      - button "Xác minh bằng chứng": ✔ Verify
+      - button "Chia sẻ bài viết": ↗ Share

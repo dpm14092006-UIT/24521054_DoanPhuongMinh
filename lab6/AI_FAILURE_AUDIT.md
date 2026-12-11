@@ -12,3 +12,8 @@ Ghi lại những chỗ tài liệu/AI đưa ra sai hoặc lệch so với thự
 | 6 | Ex 1.2 | `index.ts` kết nối Mongo ngay khi import | Khó test không có DB | Tách `app.ts` (`createApp`) để test smoke |
 | 7 | Ex 0.1 | Sau `updateProfile`, `user.displayName` hiển thị | `onAuthStateChanged` không bắn lại khi đổi profile → "Xin chào" trống | Gán lại state sau `updateProfile` |
 | 8 | Sprint 2 | Zod `.url().startsWith(process.env.CDN_BASE_URL ?? '')` | Biến môi trường được đọc lúc import; nếu `dotenv` nạp sau thì rỗng | Đọc env trong hàm / import `dotenv/config` đầu tiên |
+| 9 | Sprint 2 | `import admin from 'firebase-admin'; admin.auth()` | firebase-admin bản mới chỉ có API modular: `tsc` báo TS2339/TS2694 | Dùng `firebase-admin/app` và `firebase-admin/auth` |
+| 10 | Sprint 1 | `new Pusher(import.meta.env.VITE_PUSHER_KEY)` | Không có `.env` thì Pusher ném lỗi và cả app trắng trang | Bỏ qua realtime khi chưa có key |
+| 11 | Sprint 3 | Playwright `webServer` chạy `npm run dev` | Không có `VITE_FIREBASE_API_KEY` thì Firebase ném `auth/invalid-api-key`, trang trắng, test fail | Truyền giá trị giả qua `webServer.env` |
+| 12 | Sprint 3 | `vitest run` mặc định | Vitest quét cả `tests/*.spec.ts` của Playwright | Thêm `vitest.config.ts` chỉ include `src/**/*.test.ts` |
+| 13 | Sprint 3 | Kiểm nút bằng `innerText` | `<input type=file>` là role button có chữ rỗng, báo sai | Dùng `toHaveAccessibleName` |
