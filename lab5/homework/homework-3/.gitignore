@@ -1,0 +1,7 @@
+node_modules/
+.env
+dist/
+.DS_Store
+# Khoá Firebase Admin tải về: không bao giờ commit
+*firebase-adminsdk*.json
+serviceAccountKey.json

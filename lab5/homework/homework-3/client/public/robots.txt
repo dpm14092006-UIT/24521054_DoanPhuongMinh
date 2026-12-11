@@ -1,0 +1,18 @@
+# Cho phép công cụ tìm kiếm đọc trang và llms.txt, nhưng không đọc API
+User-agent: *
+Allow: /
+Allow: /llms.txt
+Disallow: /api/
+
+# Chặn các crawler thu thập dữ liệu để huấn luyện AI
+User-agent: GPTBot
+Disallow: /
+
+User-agent: CCBot
+Disallow: /
+
+User-agent: Google-Extended
+Disallow: /
+
+User-agent: ClaudeBot
+Disallow: /
