@@ -1,0 +1,14 @@
+# AI_FAILURE_AUDIT
+
+Ghi lại những chỗ tài liệu/AI đưa ra sai hoặc lệch so với thực tế, kèm cách kiểm chứng.
+
+| # | Nguồn | Điều được nói | Thực tế (kiểm chứng) | Xử lý |
+|---|---|---|---|---|
+| 1 | Ex 0.1 | `tsconfig.app.json` "đã có strict" | Template Vite hiện tại KHÔNG có `"strict": true` | Thêm thủ công |
+| 2 | Ex 2.2 slide | `toolApproval` | `tsc` báo TS2769; tên đúng là `needsApproval` (ai@7.1.4) | Dùng `needsApproval: true` |
+| 3 | Ex 2.2 slide | `isStepCount` vs `stepCountIs` | Cả hai tồn tại ở ai@7.1.4 | Dùng `isStepCount` |
+| 4 | Ex 2.1 | Gói `@modelcontextprotocol/server` có thể không tồn tại | Cài được v2.5.0, `tsc` sạch, gọi tool qua stdio chạy đúng | Không cần dùng `sdk` |
+| 5 | Ex 1.2 | `isRealImage` WebP chỉ kiểm byte 8..12 | Byte 0..4 phải là `RIFF` mới chắc là WebP | Bổ sung kiểm `RIFF` |
+| 6 | Ex 1.2 | `index.ts` kết nối Mongo ngay khi import | Khó test không có DB | Tách `app.ts` (`createApp`) để test smoke |
+| 7 | Ex 0.1 | Sau `updateProfile`, `user.displayName` hiển thị | `onAuthStateChanged` không bắn lại khi đổi profile → "Xin chào" trống | Gán lại state sau `updateProfile` |
+| 8 | Sprint 2 | Zod `.url().startsWith(process.env.CDN_BASE_URL ?? '')` | Biến môi trường được đọc lúc import; nếu `dotenv` nạp sau thì rỗng | Đọc env trong hàm / import `dotenv/config` đầu tiên |
