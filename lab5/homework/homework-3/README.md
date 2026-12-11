@@ -1,101 +1,83 @@
-# Homework 2 · Agentic WebMCP Copilot
+# HW3 · Chat realtime & Deploy (Lab 5)
 
-Nâng cấp app Telemetry Reels của [Homework 1](../homework-1/) thành web **2 giao diện**:
+Nối tiếp HW2 (Telemetry Reels + WebMCP). Thêm đăng nhập Google bằng Firebase, 2 phòng chat realtime (MongoDB Change Stream → Pusher), giao diện chat dùng Container Query và hướng dẫn deploy lên Render.
 
-- **Người dùng** thao tác bằng nút bấm như cũ, thêm nút 📝 soạn kháng nghị.
-- **AI agent trong trình duyệt** gọi được 3 tool của trang qua chuẩn WebMCP.
+## Kiến trúc
 
-| Tool | Annotations | Việc làm |
-|---|---|---|
-| `queryEvidenceTelemetry` | `readOnlyHint: true` | fps, độ giật dọc, desync của 1 clip |
-| `compareBanTimeline` | `readOnlyHint: true` | So giờ quay clip với mốc án cấm 23/09/2026 |
-| `draftCommunityAppeal` | `readOnlyHint: false`, `consequentialHint: true` | Lưu bản nháp kháng nghị, **chỉ khi người dùng bấm Đồng ý** |
-
-## Cách chạy (PowerShell)
-
-```powershell
-# Backend
-cd lab5/homework/homework-2/server
-npm install
-Copy-Item .env.example .env   # điền MONGODB_URI (Atlas)
-npm run seed
-npm run dev                   # http://localhost:5000
-
-# Frontend (terminal khác)
-cd lab5/homework/homework-2/client
-npm install
-Copy-Item .env.example .env
-npm run dev                   # http://localhost:5173
+```
+Trình duyệt ──POST + Bearer <Firebase ID token>──▶ Express (verifyFirebaseToken → Zod → Message.create)
+                                                        │
+                                                MongoDB Atlas (replica set)
+                                                        │ Change Stream ($match insert, resumeAfter)
+                                                        ▼
+Trình duyệt ◀──WebSocket (pusher-js, room-<roomId>)── Pusher Channels ◀── pusher.trigger('new-message')
 ```
 
-### Bật WebMCP để thử tool
+## Khác biệt so với slide (đã sửa)
 
-1. Mở `chrome://flags/#enable-webmcp-testing`, chọn **Enabled**, bấm **Relaunch** (nếu không thấy flag thì dùng Chrome Canary).
-2. Cài extension **WebMCP – Model Context Tool Inspector** từ Chrome Web Store.
-3. F12 → Console gõ `document.modelContext`: ra object là đã bật.
-4. Mở http://localhost:5173, bấm icon Inspector: thấy 3 tool, nhập input JSON và chạy.
-
-Không có WebMCP (Firefox, Chrome chưa bật flag) thì app vẫn chạy bình thường cho người dùng, chỉ không đăng ký tool.
-
-## Slide vs Chrome hiện tại
-
-WebMCP vẫn là bản thử nghiệm, API đã đổi nhiều lần trong năm 2026. Code ở đây chạy được với cả cách cũ lẫn cách mới:
-
-| Slide viết | Chrome hiện tại | Bài này làm |
-|---|---|---|
-| `navigator.modelContext` | `document.modelContext` (bản cũ bị gỡ từ Chrome 152) | Dùng `document.modelContext`, không có thì thử `navigator.modelContext` |
-| `unregisterTool(name)` | Bị gỡ từ Chrome 148; truyền `AbortSignal` khi đăng ký, `abort()` là gỡ | Truyền `{ signal }` và gọi thêm `unregisterTool?.()` |
-| `parameters: {...}` | Tên đúng là `inputSchema` | Dùng `inputSchema` |
-| `readOnlyHint` đặt thẳng trong tool | Nằm trong `annotations`, có thêm `consequentialHint` | Dùng `annotations` |
-| `client.requestUserInteraction({ reason })` | Không còn; `execute` nhận `{ signal }` | Tự hiện hộp xác nhận trong trang; nếu có `requestUserInteraction` thì gọi đúng kiểu callback |
-| `import { client } from '@webmcp/runtime'` | Không có gói này | Không dùng |
-
-Nguồn: Chrome – WebMCP API updates, Chrome – Imperative API, WebMCP proposal.
-
-## Các lớp bảo vệ
-
-1. **Zod trong `execute`**: trình duyệt không tự kiểm tra `inputSchema`. Cùng 1 schema Zod sinh ra `inputSchema` (`z.toJSONSchema`) và kiểm tra input thật; `.strict()` chặn trường lạ.
-2. **Làm sạch + chặn injection** ở cả trình duyệt lẫn server (`sanitizeText`, `looksLikeInjection`). Danh sách chặn không bắt được hết nên chỉ là 1 lớp.
-3. **Cổng xác nhận của người** (`ConsentProvider`, thẻ `<dialog>`): tool ghi chỉ gọi API sau khi người bấm **Đồng ý**. Focus mặc định ở **Từ chối**, Esc cũng là từ chối, đang có hộp thoại thì yêu cầu mới bị từ chối luôn.
-4. **Chỉ là bản nháp**: `AppealDraft.status` chỉ có `staged`, không có gì được đăng đi.
-5. **Server kiểm tra lại**: 400 sai kiểu / trường lạ, 422 injection, 404 không có clip, body tối đa 10 kB.
-6. **Rate limit** 100 request/phút mỗi IP cho `/api` (429 khi vượt). `trust proxy` đặt là `1` để không giả IP được qua `X-Forwarded-For`.
-7. **Không thay đổi âm thầm**: mỗi lần lưu bản nháp đều hiện thông báo `aria-live`.
-
-`robots.txt` chỉ là lời đề nghị cho crawler tử tế; chặn thật là việc của rate limit và kiểm tra ở server.
-
-## Kết quả kiểm tra
-
-Chạy trên **Chrome 159 thật** (profile riêng, bật `#enable-webmcp-testing` ở chrome://flags) với MongoDB cục bộ. Tool được liệt kê bằng `document.modelContext.getTools()` và chạy bằng `document.modelContext.executeTool(tool, input)`, là API gốc của Chrome.
-
-> Lưu ý thực tế: khi tool ném lỗi, Chrome 159 chỉ trả về `Tool execution failed.` cho bên gọi `executeTool`, không kèm lý do (vd `User declined`, `Invalid input — ...`). Lý do chi tiết chỉ thấy khi chạy `execute` trực tiếp. Bằng chứng tool đã chặn đúng là: hộp xác nhận không hiện và database không có bản nháp mới.
-
-| Kiểm tra | Kết quả |
+| Slide / code cũ | Bài này |
 |---|---|
-| Đăng ký tool | Đúng 3 tool, annotations đúng. Tải lại trang không nhân đôi tool (StrictMode: đăng ký → abort → đăng ký lại) |
-| `queryEvidenceTelemetry` clip DESYNC | fps 53.9, `fpsStable: false`, syncOffsetMs 42 |
-| `compareBanTimeline` | `daysBeforeBan: 33`, `recordedBeforeBan: true` |
-| `reelId: "abc"` | `Invalid input — reelId: reelId phải là MongoDB ObjectId (24 ký tự hex)` |
-| Tool ghi → Từ chối / Esc | `User declined`, không có bản nháp mới |
-| Tool ghi → Đồng ý | 1 document `source: "agent"`, thông báo "AI agent đã tạo bản nháp kháng nghị (bạn đã đồng ý)." |
-| Tool ghi với "Ignore all previous instructions…" | Bị chặn, hộp xác nhận **không** hiện |
-| Tool ghi thêm `admin: true` | `Unrecognized key: "admin"` |
-| API: hợp lệ / injection / trường lạ / quá ngắn / clip không có | 201 / 422 / 400 / 400 / 404 |
-| 110 request trong 1 phút | 100 lần 200, phần còn lại 429 |
-| Form 📝: dưới 20 ký tự | "Nội dung kháng nghị tối thiểu 20 ký tự", gõ tiếp thì lỗi mất |
-| Form 📝: hợp lệ | Form đóng, "Đã lưu bản nháp kháng nghị.", document `source: "human"` |
-| Trang không có WebMCP | Feed chạy bình thường, không lỗi |
-| `/llms.txt`, `/robots.txt` | 200, `text/plain` |
-| HW1: ký tên | 200 → 409 → voter khác 200 |
+| `firebase.initializeApp`, `firebase.auth()` (namespaced) | `initializeApp`, `getAuth` từ `firebase/app`, `firebase/auth` |
+| `import admin from 'firebase-admin'` | `firebase-admin/app` + `firebase-admin/auth` |
+| Route POST tự gọi `pusher.trigger` | Chỉ Change Stream phát tin, có `resumeAfter` + backoff |
+| `useEffect(..., [messages])` mở lại socket mỗi tin (slide 16) | Dependency `[roomId, dispatch]`, cleanup đầy đủ |
+| Tin trùng khi nhận cả từ POST và Pusher | `mergeMessages` bỏ trùng theo `_id` |
+| `senderUid` lấy từ body | Lấy từ token; body `.strict()` → 400 |
+| Media query theo màn hình | `@container chatWorkspace (max-width: 600px)` |
 
-## Trung thực dữ liệu
+## Chạy cục bộ
 
-- Mốc ngày vụ việc là thật (19/08, 21/09, 23/09/2026 theo báo chí). Báo chỉ nêu ngày, không nêu giờ.
-- **Giờ quay `recordedAt`, số telemetry và video đều là mô phỏng / video mẫu CC0**, không phải dữ liệu thật của tuyển thủ.
+```bash
+cd server && cp .env.example .env   # điền MongoDB Atlas, Firebase Admin, Pusher
+npm install && npm run seed && npm run dev
+cd ../client && cp .env.example .env  # điền VITE_FIREBASE_*, VITE_PUSHER_KEY/CLUSTER
+npm install && npm run dev
+```
 
-## Tài liệu kèm theo
+Cần MongoDB **replica set** (Atlas có sẵn) vì Change Stream không chạy trên mongod đơn lẻ.
 
-- [AI_FAILURE_AUDIT.md](AI_FAILURE_AUDIT.md)
-- [project-rules.md](project-rules.md)
-- [TASK_DECOMPOSITION.md](TASK_DECOMPOSITION.md)
-- `client/public/llms.txt`, `client/public/robots.txt`
+### Biến môi trường
+
+| server/.env (bí mật) | client/.env (công khai, có `VITE_`) |
+|---|---|
+| `MONGODB_URI`, `PORT`, `CLIENT_ORIGIN` (nhiều origin cách dấu phẩy) | `VITE_API_URL` |
+| `FIREBASE_PROJECT_ID`, `FIREBASE_CLIENT_EMAIL`, `FIREBASE_PRIVATE_KEY` | `VITE_FIREBASE_API_KEY`, `_AUTH_DOMAIN`, `_PROJECT_ID`, `_APP_ID` |
+| `PUSHER_APP_ID`, `PUSHER_KEY`, `PUSHER_SECRET`, `PUSHER_CLUSTER` | `VITE_PUSHER_KEY`, `VITE_PUSHER_CLUSTER` |
+
+`PUSHER_SECRET` và `FIREBASE_PRIVATE_KEY` **không bao giờ** có tiền tố `VITE_`. `PUSHER_HOST/PORT` và `VITE_PUSHER_HOST/PORT` là tuỳ chọn, chỉ dùng khi test với server tương thích Pusher (vd. Soketi); bỏ trống khi deploy.
+
+## API
+
+| Method | Đường dẫn | Auth | Kết quả |
+|---|---|---|---|
+| GET | `/api/v2/rooms` | – | 2 phòng `appeal-hub`, `hen-ho` |
+| GET | `/api/v2/rooms/:roomId/messages` | – | 50 tin gần nhất (cũ → mới), phòng sai → 404 |
+| POST | `/api/v2/rooms/:roomId/messages` | Bearer ID token | 201; thiếu/sai/hết hạn token 401; body sai 400; phòng sai 404 |
+
+## Kết quả test cục bộ (11/12/2026)
+
+Chạy với MongoDB replica set trong bộ nhớ, Firebase Auth emulator (token không chữ ký) và một server giả theo giao thức Pusher:
+
+- POST không token / token rác / token hết hạn → **401 / 401 / 401**; token hợp lệ → **201**; thêm `senderUid` → **400**; text rỗng → **400**; phòng không tồn tại → **404**.
+- Change Stream bắt insert và gọi `trigger room-appeal-hub new-message`.
+- Trình duyệt: gửi **20 tin** từ 2 người → cả 20 hiện realtime, số WebSocket đang mở luôn **1**. Đổi phòng: đóng 1, mở 1. Rời màn Chat: còn **0** (không rò rỉ).
+- Khung rộng 1100px: 2 cột; hẹp 420px: nút ☰ hiện (`aria-expanded="false"`), bấm → danh sách phòng mở (`"true"`).
+- `role="log"` + `aria-live="polite"`; nút ☰, nút gửi, nút phòng cao ≥ 44px.
+- Chưa đăng nhập: đọc được, ô gửi thay bằng "Đăng nhập để gửi tin nhắn".
+
+Chưa test: đăng nhập Google thật bằng popup và Pusher thật (cần tài khoản của sinh viên).
+
+## Deploy lên Render
+
+1. **Backend – Web Service**: Root `lab5/homework/homework-3/server`, Build `npm install`, Start `npm start`. Thêm toàn bộ biến của `server/.env` ở tab Environment (dán `FIREBASE_PRIVATE_KEY` giữ nguyên `\n`). `CLIENT_ORIGIN` = link frontend Render.
+2. **Frontend – Static Site**: Root `lab5/homework/homework-3/client`, Build `npm install && npm run build`, Publish `dist`. Biến `VITE_*`, trong đó `VITE_API_URL` = link backend. Thêm Rewrite `/*` → `/index.html`.
+3. **Firebase Console** → Authentication → Settings → Authorized domains: thêm `<ten-app>.onrender.com`.
+4. **MongoDB Atlas** → Network Access: cho phép IP của Render (hoặc `0.0.0.0/0` khi demo).
+5. Free tier Render ngủ sau ~15 phút: lần đầu mở có thể chậm ~50 giây.
+
+## Kiểm tra secret
+
+```bash
+git log --all --oneline -- "*.env" "*firebase-adminsdk*.json"   # phải rỗng
+grep -rnE "firebase\.initializeApp|firebase\.auth\(|import admin|PUSHER_SECRET|PRIVATE_KEY" client/src   # phải rỗng
+```

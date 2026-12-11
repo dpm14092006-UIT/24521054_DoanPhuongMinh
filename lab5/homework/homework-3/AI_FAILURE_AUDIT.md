@@ -1,39 +1,16 @@
-# AI_FAILURE_AUDIT.md · Homework 2
+# AI Failure Audit · HW3
 
-Mỗi mục gồm: công cụ AI và prompt, code sai, hiện tượng, nguyên nhân gốc, cách sửa.
+## Lỗi 1 – Firebase Admin v14 ở chế độ emulator vẫn gọi mạng (gặp thật khi test)
+- **AI giả định:** đặt `FIREBASE_AUTH_EMULATOR_HOST` thì `verifyIdToken` chỉ giải mã token không chữ ký, không cần server nào.
+- **Thực tế:** `firebase-admin@14` gọi tới emulator để tra user → `app/network-error ECONNREFUSED 127.0.0.1:9099`, route trả 401 dù token đúng.
+- **Sửa:** khi test cục bộ chạy Firebase Auth Emulator (hoặc server giả trả `accounts:lookup`). Code production không đổi.
 
-## Lỗi 1: `inputSchema` sinh từ Zod lệch với điều kiện kiểm tra thật
+## Lỗi 2 – Đếm WebSocket trong dev ra 2 lần mở
+- **Quan sát:** vào màn Chat ở chế độ dev thấy `opened: 2, closed: 1` và console có "WebSocket is already in CLOSING or CLOSED state".
+- **Nguyên nhân:** React StrictMode mount → cleanup → mount lại hiệu ứng; cleanup của hook gọi `disconnect()` khi socket đầu đang kết nối. Không phải rò rỉ: số socket còn sống luôn là 1.
+- **Bằng chứng:** gửi 20 tin, `live` vẫn 1; đổi phòng: đóng 1 mở 1; rời màn chat: `live: 0`.
 
-- **Công cụ AI:** Claude Code (theo code mẫu của hướng dẫn HW2)
-- **Prompt đã dùng:** "Làm Bước 3: schema Zod cho reelId, sinh inputSchema bằng z.toJSONSchema"
-- **Code AI sinh ra (sai):**
-  ```js
-  .regex(/^[a-f0-9]{24}$/i, 'reelId phải là MongoDB ObjectId (24 ký tự hex)')
-  ```
-- **Hiện tượng:** in `toInputSchema(reelIdInput)` thấy `"pattern": "^[a-f0-9]{24}$"`, mất cờ `/i`. Agent đọc schema sẽ tưởng id chữ HOA là sai, trong khi Zod trong `execute` lại chấp nhận. Hai nơi mô tả cùng 1 input nhưng không khớp.
-- **Nguyên nhân gốc:** JSON Schema `pattern` không có chỗ cho cờ regex của JavaScript, nên `z.toJSONSchema()` bỏ cờ đi mà không báo.
-- **Cách sửa đã áp dụng:** ghi rõ cả 2 dạng chữ thay cho cờ `/i`:
-  ```js
-  .regex(/^[a-fA-F0-9]{24}$/, 'reelId phải là MongoDB ObjectId (24 ký tự hex)')
-  ```
-  Kiểm tra lại: pattern trong `inputSchema` là `^[a-fA-F0-9]{24}$`, giống hệt điều kiện Zod.
-
-## Lỗi 2: Code theo slide dùng API WebMCP đã cũ
-
-- **Công cụ AI:** (ghi công cụ bạn đã dùng)
-- **Prompt đã dùng:** "Viết tool WebMCP theo slide 31"
-- **Code AI sinh ra (sai):** `import { client } from '@webmcp/runtime'`, `navigator.modelContext.registerTool({ name, parameters, readOnlyHint, execute })`, `client.requestUserInteraction({ reason })`, gỡ bằng `unregisterTool(name)`.
-- **Hiện tượng:** `npm install @webmcp/runtime` báo 404 vì gói không tồn tại; trên Chrome mới `navigator.modelContext` là `undefined` nên không có tool nào trong Inspector.
-- **Nguyên nhân gốc:** slide viết theo bản đề xuất cũ; Chrome đã đổi sang `document.modelContext`, `inputSchema`, `annotations`, gỡ tool bằng `AbortSignal`, và bỏ `requestUserInteraction`.
-- **Cách sửa đã áp dụng:** `client/src/agent/modelContext.js` (lấy `document.modelContext`, dự phòng `navigator.modelContext`, gỡ bằng `signal` + `unregisterTool?.()`), `inputSchema` + `annotations` trong `webmcpRegistry.js`, cổng xác nhận tự làm trong `ConsentProvider.jsx`. Xem bảng "Slide vs Chrome hiện tại" trong README.
-
-## Lỗi 3: (tự bổ sung khi gặp)
-
-Các lỗi AI hay sinh ở HW2 cần soát: tool ghi gọi API trước rồi mới hỏi; tin `inputSchema` tự kiểm tra nên bỏ Zod trong `execute`; quên gỡ tool khi unmount (StrictMode báo trùng tên); đặt `readOnlyHint` ngoài `annotations`.
-
-- **Công cụ AI:**
-- **Prompt đã dùng:**
-- **Code AI sinh ra (sai):**
-- **Hiện tượng:**
-- **Nguyên nhân gốc:**
-- **Cách sửa đã áp dụng:**
+## Lỗi 3 – (Sinh viên tự điền khi deploy Render / Firebase)
+- **AI gợi ý:** …
+- **Thực tế:** …
+- **Sửa:** …
