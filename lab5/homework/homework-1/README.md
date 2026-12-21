@@ -97,10 +97,15 @@ console.log('200:', results.filter((s) => s === 200).length, '| 409:', results.f
 
 ## Ảnh chụp màn hình
 
-Đặt ảnh vào `docs/` và cập nhật link:
+Ảnh nằm trong thư mục [screenshots/](screenshots/):
 
-- `docs/feed.png`: feed + HUD (NOMINAL / MARGINAL / DESYNC)
-- `docs/stress-test.png`: kết quả stress test 20 request
+- `01b-feed-100dvh-scroll-snap-object-fit.png`: feed 100dvh, scroll-snap, HUD NOMINAL
+- `02b-autoplay-reel-3.png`: autoplay bằng IntersectionObserver
+- `03b-marquee-reduced-motion.png`: marquee tắt khi reduced-motion
+- `04-hud-marginal.png`: HUD MARGINAL
+- `05b-loc-tanvuu-ngay-2.png`: bộ lọc theo người chơi / vòng đấu
+- `08-unique-index-appealsignatures.png`: unique index `{ reelId, voterHash }`
+- `09b-stress-test-20-request.png`: stress test 20 request (1× 200, 19× 409)
 
 ## Tài liệu kèm theo
 

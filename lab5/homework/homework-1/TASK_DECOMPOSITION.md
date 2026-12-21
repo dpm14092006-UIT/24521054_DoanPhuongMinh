@@ -12,4 +12,4 @@
 | 7 | HUD telemetry (NOMINAL / MARGINAL / DESYNC) + marquee CSS | ✅ |
 | 8 | Lọc theo người chơi / vòng đấu bằng derived state | ✅ |
 | 9 | Nút ký tên, xử lý 409, thông báo `aria-live` | ✅ |
-| 10 | README, audit, chấm thử rubric, video demo | ⏳ còn ảnh chụp + video demo |
+| 10 | README, audit, chấm thử rubric, video demo | ✅ ảnh chụp đã có trong `screenshots/` (chưa có video demo) |

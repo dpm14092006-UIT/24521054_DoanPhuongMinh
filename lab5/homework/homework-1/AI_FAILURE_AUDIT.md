@@ -20,13 +20,15 @@ Mỗi mục gồm: công cụ AI và prompt, code sai, hiện tượng, nguyên 
 - **Nguyên nhân gốc:** create-vite bản mới thêm bước hỏi tương tác sau khi scaffold.
 - **Cách sửa đã áp dụng:** `npm create vite@latest client -- --template react --no-interactive`, rồi `npm install` riêng.
 
-## Lỗi 3: (tự bổ sung khi gặp)
+## Mục 3: Soát các lỗi AI hay sinh ra (đối chiếu với code đã nộp)
 
-Các lỗi AI hay sinh ra ở bài này cần soát: dùng `useEffect` để lọc; quên `.catch()` sau `play()`; quên `observer.disconnect()`; `findById` → `++` → `save()` thay vì `$inc`; trả 500 thay vì 409 khi trùng; `useState("")` cho mảng.
+Mục này là kết quả soát code, không phải lỗi đã xảy ra thật.
 
-- **Công cụ AI:**
-- **Prompt đã dùng:**
-- **Code AI sinh ra (sai):**
-- **Hiện tượng:**
-- **Nguyên nhân gốc:**
-- **Cách sửa đã áp dụng:**
+| Lỗi hay gặp | Kết quả soát |
+|---|---|
+| Dùng `useEffect` để lọc | Không có. Bộ lọc là `useMemo` (derived state). |
+| Quên `.catch()` sau `play()` | Có `.catch()` ở cả 2 chỗ gọi `video.play()` trong `ReelCard.jsx`. |
+| Quên `observer.disconnect()` | Có cleanup `observer.disconnect()` trong `ReelCard.jsx`. |
+| `findById` → `++` → `save()` thay vì `$inc` | Dùng `$inc` sau khi tạo chữ ký thành công (`routes/reels.js`). |
+| Trả 500 thay vì 409 khi trùng | Bắt `err.code === 11000` và trả 409. |
+| `useState("")` cho mảng | Không có. Danh sách clip do reducer quản lý. |
