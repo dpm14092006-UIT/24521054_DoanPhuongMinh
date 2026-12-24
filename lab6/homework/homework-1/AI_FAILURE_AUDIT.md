@@ -4,19 +4,21 @@ Each entry: date, context (what the AI/spec produced), the broken excerpt, why i
 fix with the test that proves it. "Spec drift" entries are places where copying the slide code verbatim
 would have shipped a bug; they are logged the same way because the slide code was AI-generated.
 
-| ID | Date | Area | Summary |
-| --- | --- | --- | --- |
-| HW1-01 | 2026-12-19 | Upload security | Fixed shared folder signature lets any user overwrite or claim any asset |
-| HW1-02 | 2026-12-19 | React state | Verify button state lived only in local `useState` and `key` sat on the wrong element |
-| HW1-03 | 2026-12-19 | Upload UX | `fetch` PUT cannot report upload progress |
-| HW1-04 | 2026-12-19 | HTTP client | `res.json()` called without checking `res.ok` |
-| HW1-05 | 2026-12-19 | Zod 4 | Deprecated `z.string().url()` / `.datetime()` |
-| HW1-06 | 2026-12-19 | Tests | Abort and timeout tests were wrong (fake fetch + cross-realm `instanceof`) |
-| HW1-07 | 2026-12-19 | React purity | `Date.now()` called during render |
-| HW1-08 | 2026-12-19 | Dependencies | Firebase 12 pulls a vulnerable `@grpc/grpc-js` |
-| HW1-09 | 2026-12-19 | Dependencies | Mongoose 8's MongoDB driver has a critical advisory: moved to Mongoose 9 |
-| HW1-10 | 2026-12-19 | Spec drift | Two different TTLs in the slides (120 s vs 3600 s) |
-| HW1-11 | 2026-12-24 | Zod boundary | Sign-in form was checked with a regex instead of Zod |
+The commit is the one that brought the fixed code into the repository. These mistakes were fixed before the first commit, so the broken code itself is only in the excerpt, not in git history.
+
+| ID | Date | Area | Summary | Commit |
+| --- | --- | --- | --- | --- |
+| HW1-01 | 2026-12-19 | Upload security | Fixed shared folder signature lets any user overwrite or claim any asset | e71b54d, 165611e |
+| HW1-02 | 2026-12-19 | React state | Verify button state lived only in local `useState` and `key` sat on the wrong element | 165611e, d5180c1 |
+| HW1-03 | 2026-12-19 | Upload UX | `fetch` PUT cannot report upload progress | df7b212 |
+| HW1-04 | 2026-12-19 | HTTP client | `res.json()` called without checking `res.ok` | df7b212 |
+| HW1-05 | 2026-12-19 | Zod 4 | Deprecated `z.string().url()` / `.datetime()` | e71b54d, df7b212 |
+| HW1-06 | 2026-12-19 | Tests | Abort and timeout tests were wrong (fake fetch + cross-realm `instanceof`) | df7b212, 7f0650a |
+| HW1-07 | 2026-12-19 | React purity | `Date.now()` called during render | d5180c1 |
+| HW1-08 | 2026-12-19 | Dependencies | Firebase 12 pulls a vulnerable `@grpc/grpc-js` | df7b212 |
+| HW1-09 | 2026-12-19 | Dependencies | Mongoose 8's MongoDB driver has a critical advisory: moved to Mongoose 9 | 665c536 |
+| HW1-10 | 2026-12-19 | Spec drift | Two different TTLs in the slides (120 s vs 3600 s) | e71b54d |
+| HW1-11 | 2026-12-24 | Zod boundary | Sign-in form was checked with a regex instead of Zod | df7b212, d5180c1 |
 
 ## HW1-01 — Fixed folder signature (slide 30)
 - **Context:** contract `cloudinarySign.ts` signs `{ timestamp, folder: 'evidence-feed' }`.

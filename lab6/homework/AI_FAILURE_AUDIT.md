@@ -5,7 +5,7 @@ keeps its own log next to the code it fixes:
 
 | Homework | Log | Entries | Highlights |
 | --- | --- | --- | --- |
-| HW1 | [`homework-1/AI_FAILURE_AUDIT.md`](homework-1/AI_FAILURE_AUDIT.md) | 10 | shared-folder Cloudinary signature (asset takeover), verify state not persisted, `fetch` has no upload progress, missing `res.ok`, Mongoose 8 driver CVE |
+| HW1 | [`homework-1/AI_FAILURE_AUDIT.md`](homework-1/AI_FAILURE_AUDIT.md) | 11 | shared-folder Cloudinary signature (asset takeover), verify state not persisted, `fetch` has no upload progress, missing `res.ok`, Mongoose 8 driver CVE |
 | HW2 | [`homework-2/mcp-dev-agent/AI_FAILURE_AUDIT.md`](homework-2/mcp-dev-agent/AI_FAILURE_AUDIT.md) | 10 | `page.accessibility.snapshot()` no longer exists, `toolApproval` key that gates nothing, dropped tool results after approval, hard-coded "clean" scan |
 | HW3 | [`homework-3/AI_FAILURE_AUDIT.md`](homework-3/AI_FAILURE_AUDIT.md) | 10 + OPS-01 | CI pinned to Node 20, Mongoose 8 CVE, unconditional Sentry init, hallucinated Sentry option, CLS layout shift |
 
