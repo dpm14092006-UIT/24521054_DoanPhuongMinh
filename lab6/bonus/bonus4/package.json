@@ -15,6 +15,7 @@
     "lint": "eslint .",
     "test": "vitest run",
     "e2e": "playwright test",
+    "test:integration": "vitest run --config vitest.integration.config.ts",
     "build": "npm run build -w apps/web",
     "agent": "npm run agent -w packages/mcp-audit-server",
     "postinstall": "npm run db:generate -w apps/api",
