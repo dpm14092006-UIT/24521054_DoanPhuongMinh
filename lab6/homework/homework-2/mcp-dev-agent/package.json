@@ -1,0 +1,53 @@
+{
+  "name": "lab06-hw2-mcp-dev-agent",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Lab 06 Homework 2: custom web-dev MCP server (3 typed tools) and a bounded, human-approved QA agent",
+  "type": "module",
+  "engines": {
+    "node": ">=22.12"
+  },
+  "scripts": {
+    "server": "tsx src/server.ts",
+    "server:http": "tsx src/httpServer.ts",
+    "agent": "tsx src/agent/run.ts",
+    "sandbox": "tsx scripts/sandbox.ts",
+    "serve": "tsx scripts/serve.ts",
+    "scan": "tsx scripts/scan.ts",
+    "audit:route": "tsx scripts/audit-route.ts",
+    "typecheck": "tsc --noEmit -p tsconfig.json",
+    "lint": "eslint .",
+    "test": "vitest run",
+    "test:e2e": "playwright test",
+    "build": "tsc -p tsconfig.build.json",
+    "start": "node dist/src/server.js",
+    "verify": "npm run typecheck && npm run lint && npm test && npm run build"
+  },
+  "dependencies": {
+    "@ai-sdk/google": "4.0.146",
+    "@ai-sdk/mcp": "2.0.119",
+    "@axe-core/playwright": "4.14.1",
+    "@babel/parser": "7.29.21",
+    "@modelcontextprotocol/server": "2.6.0",
+    "ai": "7.1.15",
+    "diff": "9.0.0",
+    "playwright": "1.66.1",
+    "zod": "4.6.7"
+  },
+  "devDependencies": {
+    "@ai-sdk/provider": "4.0.43",
+    "@eslint/js": "10.0.1",
+    "@modelcontextprotocol/client": "2.6.0",
+    "@playwright/test": "1.66.1",
+    "@types/jsdom": "30.0.0",
+    "@types/node": "22.20.8",
+    "axe-core": "4.14.1",
+    "eslint": "10.17.0",
+    "globals": "17.15.0",
+    "jsdom": "31.3.0",
+    "tsx": "4.23.16",
+    "typescript": "6.0.3",
+    "typescript-eslint": "8.76.0",
+    "vitest": "5.1.2"
+  }
+}

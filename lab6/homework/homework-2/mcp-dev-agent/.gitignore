@@ -1,0 +1,10 @@
+node_modules/
+dist/
+.env
+.env.*
+!.env.example
+# Disposable working copy the agent may patch (re-created from fixtures/ by npm run sandbox)
+.sandbox/
+test-results/
+playwright-report/
+coverage/
