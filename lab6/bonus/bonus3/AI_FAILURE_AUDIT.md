@@ -44,3 +44,52 @@ Ba mục dưới là lỗi thật gặp khi dựng dự án này cùng Claude. H
 - **Nguyên nhân:**
 - **Cách sửa đã kiểm chứng:**
 - **Commit:**
+
+## 6. Thao tác chuẩn bị môi trường sai (24/12/2026)
+- **Prompt:** nhập ZIP Bonus 3 thành thư mục riêng, triển khai và commit từng bước.
+- **Output sai:** in nội dung ZIP bằng Python cp1252 gây UnicodeEncodeError; chỉ `npm install -w packages/mcp-audit-server` rồi chạy pipeline toàn workspace làm thiếu dependencies các apps.
+- **Nguyên nhân:** chưa chọn UTF-8 và chưa hoàn tất npm install toàn monorepo.
+- **Sửa:** đặt PYTHONIOENCODING=utf-8; npm install tại bonus3, Prisma generate thành công; pipeline sau đó sạch.
+- **Commit:** `fb2a908` (wiring + lockfile).
+
+## 7. Test tự giả định status Host không đúng SDK (24/12/2026)
+- **Prompt:** kiểm chứng đầy đủ HTTP guardrails slide 38.
+- **Output sai:** mong Host lạ trả 403, trong khi SDK localhostHostValidation trả 400.
+- **Nguyên nhân:** nhầm status kiểm Host với status kiểm Origin.
+- **Sửa:** giữ Origin sai/thiếu 403, test Host lạ 400 theo SDK; không đổi production để chiều test.
+- **Commit:** `e1db0bd`.
+
+## 8. Kết quả INP null vẫn cho check xanh trong ZIP (24/12/2026)
+- **Prompt:** làm đủ slide 38 từ gói Bonus 3.
+- **Output sai:** `(r.inp ?? 0) > 200`.
+- **Nguyên nhân:** thiếu số đo bị quy thành 0, che mất trường hợp chưa audit được.
+- **Sửa:** null LCP/INP đều fail; test null/vượt ngưỡng. Schema không nhận số âm.
+- **Commit:** `e1db0bd`.
+
+## 9. ZIP đo metrics nhưng không lưu trace/snapshot (24/12/2026)
+- **Prompt:** preview + a11y snapshot + performance trace theo slide 38.
+- **Output sai:** chỉ trả `{lcp, inp}` và violations, không xuất trace/snapshot.
+- **Nguyên nhân:** bỏ sót yêu cầu bằng chứng trong slide.
+- **Sửa:** lưu accessibility.yml, WCAG JSON, Chrome Tracing JSON, Playwright trace.zip và ảnh trang thật; đo lại trên Chromium thành công.
+- **Commit:** `f6d2032`.
+
+## 10. Workflow ZIP không chạy đúng trong course repository (24/12/2026)
+- **Prompt:** triển khai đầy đủ trong lab6/bonus/bonus3.
+- **Output sai:** `.github/workflows/pr-review.yml` nằm trong bonus3 và chạy npm ở repo root; AUDIT_ROOT trỏ cả repo thay vì package của PR.
+- **Nguyên nhân:** ZIP giả định dự án đứng riêng, chưa tính course monorepo.
+- **Sửa:** workflow thực thi ở repo root, working-directory đúng package; tooling trusted từ base branch, PR preview trong container không giữ secrets; scan đúng package PR.
+- **Commit:** `55c66b8`; quality pipeline `54d3801`.
+
+## 11. Playwright đụng khóa Vite preview đang dùng để audit (24/12/2026)
+- **Prompt:** audit thật và chạy lại Playwright.
+- **Output sai:** chạy preview thứ hai của cùng project dù đã đổi cổng; Vite 8 báo vite:command-lock.
+- **Nguyên nhân:** cho rằng đổi cổng đã đủ, chưa xét khóa process của Vite.
+- **Sửa:** dừng đúng preview do phiên này mở trước khi chạy E2E; 11/11 qua. Dùng container preview 4473 cho các audit tiếp theo.
+- **Commit:** hướng dẫn quy trình trong commit docs cuối, production code không đổi.
+
+## 12. Snapshot Docker Desktop chưa phản ánh bảng container (24/12/2026)
+- **Prompt:** truy cập máy và chụp từng ảnh minh chứng.
+- **Output sai:** accessibility tree có container nhưng screenshot UI Docker Desktop đang trống; click expand không tạo ra ảnh có giá trị.
+- **Nguyên nhân:** dùng tree bị chậm cập nhật làm bằng chứng thị giác.
+- **Sửa:** không dùng screenshot trống; chụp nguyên văn kết quả docker ps thật và các truy vấn database thật trong trình duyệt. Mọi ảnh được mở kiểm tra, không ghép/chèn chữ.
+- **Commit:** script tạo bằng chứng ở bước 6; chỉ ảnh local bị gitignore.

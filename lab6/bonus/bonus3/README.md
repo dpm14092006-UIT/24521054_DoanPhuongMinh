@@ -1,49 +1,60 @@
-# Lab 6 – Bonus 2: PostgreSQL + MongoDB (slide 37)
+# Lab 6 — Bonus 3: Streamable HTTP MCP PR Reviewer
 
-Cộng dồn trên Bonus 1. Người dùng, vai trò và nhật ký kiểm duyệt nằm ở PostgreSQL (Prisma 7); bài đăng ở MongoDB, bài mới được phát qua Pusher bằng Change Stream; Redis (không bắt buộc) giới hạn số lần xin chữ ký upload.
+Triển khai slide 38, dùng dự án Bonus 2 làm nền và chép các file mới từ `lab6-bonus3.zip` vào thư mục bonus3 riêng. Bonus 1/2 giữ nguyên thư mục của chúng.
 
-## Checklist theo slide 37
-- [x] Bảng `users`, `roles`, `user_roles` có khóa ngoại và index: `apps/api/prisma/`
-- [x] Nhật ký kiểm duyệt ghi bằng SQL có tham số, index `(target_id, action_timestamp)`, trigger chặn sửa/xóa/truncate
-- [x] `POST /api/v2/moderation/:postId` chỉ cho moderator: `apps/api/src/routes/moderation.ts`
-- [x] Index `createdAt`, chống trùng bằng `clientRequestId`, Change Stream đẩy `fullDocument` sang Pusher
-- [x] (Không bắt buộc) Sliding window bằng `INCR` + `EXPIRE` cho `/api/v2/media/sign`: `middleware/rateLimit.ts`
-- [ ] Chạy migration và trigger trên PostgreSQL thật
-- [ ] Thử giới hạn trên Redis thật
-- [ ] Ảnh minh chứng (chỉ để trên máy, trong `screenshots/`, không commit)
+## Đối chiếu slide 38
 
-## Đã kiểm tra được đến đâu
-| Phần | Cách kiểm tra | Database |
-| --- | --- | --- |
-| 401 / 403 / 201, thứ tự ghi nhật ký rồi mới sửa bài | Vitest | giả lập |
-| Change Stream, lọc bài bị `reject` | script chạy tay | MongoDB 7.0 thật trên máy (replica set), Pusher giả lập |
-| Redis mất kết nối thì yêu cầu vẫn đi tiếp | Vitest | không có Redis |
-| Nhãn "đã xác minh" | Playwright | API giả lập |
-| Migration, trigger, `npm run grant` | **chưa chạy** | chưa có PostgreSQL |
+| Yêu cầu | Triển khai | Đã kiểm chứng |
+|---|---|---|
+| Stateless POST /mcp; Origin sai/thiếu trả 403 | `packages/mcp-audit-server/src/http.ts` | HTTP thật + test |
+| MCP-Protocol-Version, Mcp-Method và JSON-RPC khớp nhau | MCP SDK v2, `legacy: reject` | Header thiếu/sai/mismatch trả 400 |
+| Chỉ Streamable HTTP, không SSE legacy/session | `httpClient.ts` pin 2026-07-28 | Hai client độc lập; GET /mcp 405, /sse 404 |
+| Preview container, Playwright a11y, LCP/INP và trace | `Dockerfile.preview`, `runAudit.ts`, tools | Container nginx không đặc quyền, Chromium thật |
+| Gemini qua @google/genai Interactions API và tên tool snake_case | `gemini.ts` | Mock Interactions qua MCP HTTP thật; chưa có key gọi Gemini thật |
+| Review Markdown trên PR | `prReview.ts`, workflow ở repo root | Đã chạy bảng sạch/lỗi local; chưa có PR chạy Actions |
+| Fork không nhận secrets; code PR không chạy trong job giữ secrets | job audit/review tách biệt; review checkout code base | Đã rà cấu hình; cần chạy GitHub để có bằng chứng CI |
+| Bot chỉ có công cụ đọc, không merge | HTTP chỉ đăng ký scan/WCAG/vitals; job không có contents:write | tools/list và từ chối propose_a11y_patch |
+| Bắt buộc người duyệt trước khi merge | Yêu cầu branch protection main: 1 approval + checks audit/review | Chưa bật được qua tài khoản GitHub hiện tại |
 
-Slide ghi MongoDB 8; máy này mới thử với 7.0.
+## Chạy local
 
-## Cài đặt
-1. Tạo project Neon, lấy chuỗi kết nối **direct** (không phải pooled). Redis: Upstash, chuỗi `rediss://`.
-2. Chép `apps/api/.env.example` thành `apps/api/.env`, `apps/web/.env.example` thành `apps/web/.env`, rồi điền. `MONGODB_URI` phải là replica set (Atlas đã có sẵn) thì Change Stream mới chạy.
-3. Chạy:
-
-```
-npm install
-npm run db:deploy -w apps/api
-npm run dev
-```
-
-4. Đăng nhập, lấy UID trong Firebase Authentication, cấp quyền:
-
-```
-npm run grant -w apps/api -- <UID> "Minh" moderator
-```
-
-## Kiểm tra
-```
+```powershell
+npm ci
 npm run typecheck
 npm run lint
 npm run test
 npx playwright test
 ```
+
+Mỗi lệnh phải thành công trước khi nộp. Playwright kiểm tra cả giao diện kế thừa Bonus 2. `E2E_PORT` và `E2E_AUTH_PORT` dùng khi cổng mặc định đang bận; phải tắt Vite preview đang chạy trước vì Vite 8 có khóa một preview cho mỗi project.
+
+Audit preview:
+
+```powershell
+docker build -f Dockerfile.preview -t lab6-bonus3-preview .
+docker run -d --name lab6-bonus3-preview --cap-drop=ALL --security-opt=no-new-privileges -p 127.0.0.1:4473:8080 lab6-bonus3-preview
+npm run audit -w packages/mcp-audit-server -- http://127.0.0.1:4473
+npm run review -w packages/mcp-audit-server
+```
+
+`http` và `audit` dùng cổng MCP 8787 nên chạy lần lượt. Không có GEMINI_API_KEY: local vẫn xuất bảng nhưng ghi rõ chưa có nhận xét Gemini. CI đặt GEMINI_REQUIRED=1, thiếu key hoặc Gemini lỗi thì review check thất bại. Thiếu LCP/INP cũng làm check thất bại, không tự chuyển thành số 0.
+
+## Bằng chứng đã thu tại máy
+
+- Typecheck/lint sạch; 63 Vitest (14 test HTTP/report/Gemini); 12 Playwright.
+- Lượt audit container chụp ngày 24/12/2026: WCAG 0, LCP 164 ms, INP 48 ms. Số đo là lab measurement từ một tương tác, không phải dữ liệu người dùng thực tế và sẽ thay đổi theo máy/tải.
+- `audit-artifacts/accessibility.yml`, `wcag.json`, `vitals.json`, `performance-trace.json` (Chrome trace) và `playwright-trace.zip`. Dùng `npx playwright show-trace audit-artifacts/playwright-trace.zip` để xem trace Playwright.
+- Screenshot riêng: 01 test HTTP, 02 Origin 403, 03 audit preview thật, 04 bảng sạch, 05 bảng từ chối fake key, 06 a11y snapshot, 07 vitals, 08 preview container. Ảnh 01–07 là trình duyệt mở nguyên văn kết quả/lưu file thật; ảnh 08 là giao diện preview thật. Không ảnh nào có tiêu đề/chú thích thêm hoặc ghép nhiều màn hình.
+- Chạy `npm run evidence` để chụp lại (cần container preview 4473 và các service Bonus 2). Script tạo fake-key fixture tạm rồi xóa trong finally; không commit khóa giả/khóa thật. GITHUB_TOKEN/PR_NUMBER bị loại khỏi môi trường lệnh chụp để không đăng comment khi ghi bằng chứng local.
+- Screenshot và trace nằm ở máy, bị gitignore. Không dùng ảnh local để tuyên bố GitHub Actions hoặc Gemini thật đã chạy.
+
+## Workflow ở course repository
+
+GitHub chỉ nhận workflow ở `.github/workflows` của repo root. Hai file thực thi:
+
+- `../../../.github/workflows/lab6-bonus3-pr-review.yml`: audit bằng tooling của base branch, build PR trong container; artifact gồm a11y snapshot/trace; job review cùng repo dùng code base, scan code PR như dữ liệu, gọi Gemini rồi đăng bảng. Fork chỉ chạy audit, không nhận secrets.
+- `../../../.github/workflows/lab6-bonus-quality.yml`: typecheck, lint, Vitest, Playwright cho cả 3 bonus và test database thật cho Bonus 1/2.
+
+Để nghiệm thu GitHub: code trusted phải có ở main, repository secret GEMINI_API_KEY phải tồn tại; mở PR sạch và PR cố tình lỗi, chụp run/check/comment thật. Không merge PR lỗi. Đặt rule main yêu cầu 1 approval và checks `audit`, `review`; bot không tự bật auto-merge hay tự duyệt PR. Repo phải hỗ trợ branch protection. Chưa có bằng chứng remote thì các mục đó vẫn chưa hoàn thành.
+
+Tài liệu protocol đã đối chiếu: https://ts.sdk.modelcontextprotocol.io/v2/migration/support-2026-07-28 và https://modelcontextprotocol.io/specification/2026-07-28/basic/transports/streamable-http .

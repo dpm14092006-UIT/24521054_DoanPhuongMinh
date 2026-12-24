@@ -1,3 +1,5 @@
+> Ghi chú triển khai 24/12/2026: tài liệu dưới là hướng dẫn gốc trong ZIP. Bản đã triển khai nằm riêng ở bonus3; xem README.md để chạy đúng trong course repository. Workflow thực thi đã chuyển lên repo root, có 14 test HTTP/report thay vì 8; đã lưu thêm trace. Các ảnh GitHub/Gemini/branch protection chưa có cho đến khi cấu hình tài khoản thật.
+
 # Bonus 3 (slide 38): MCP tự review Pull Request
 
 Gói này chỉ chứa **file mới** của Bonus 3. Chép đè vào thư mục dự án Lab 6 (bản đã có Bonus 2), giữ nguyên cấu trúc thư mục.
