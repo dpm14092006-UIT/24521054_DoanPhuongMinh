@@ -1,7 +1,7 @@
 import { ReelListSchema, type Reel } from '@s3t/contracts';
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useRef } from 'react';
 import { SampleNotice } from '../components/SampleNotice';
-import { apiFetch, errorMessage } from '../lib/api';
+import { useApiData } from '../lib/useApiData';
 import { usePageTitle } from '../lib/usePageTitle';
 
 type FrameVideo = HTMLVideoElement & {
@@ -51,15 +51,7 @@ function ReelPlayer({ reel }: { reel: Reel }) {
 
 export default function ReelsPage() {
   usePageTitle('Reels');
-  const [reels, setReels] = useState<Reel[] | null>(null);
-  const [error, setError] = useState('');
-  useEffect(() => {
-    const ctrl = new AbortController();
-    apiFetch('/reels', ReelListSchema, { signal: ctrl.signal })
-      .then(setReels)
-      .catch((err: unknown) => !ctrl.signal.aborted && setError(errorMessage(err)));
-    return () => ctrl.abort();
-  }, []);
+  const { data: reels, error } = useApiData('/reels', ReelListSchema);
   return (
     <>
       <h1>Reels</h1>

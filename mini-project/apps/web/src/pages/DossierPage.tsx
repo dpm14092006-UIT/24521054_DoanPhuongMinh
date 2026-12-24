@@ -1,25 +1,15 @@
-import { DossierListSchema, DossierSchema, type Dossier } from '@s3t/contracts';
-import { useEffect, useState } from 'react';
+import { DossierListSchema, DossierSchema } from '@s3t/contracts';
 import { Link, useParams } from 'react-router';
-import type { z } from 'zod';
 import { PetitionCounter } from '../components/PetitionCounter';
 import { SampleNotice } from '../components/SampleNotice';
 import { env } from '../env';
-import { apiFetch, errorMessage } from '../lib/api';
+import { useApiData } from '../lib/useApiData';
 import { usePageTitle } from '../lib/usePageTitle';
 
 /** Track A: tiêu đề lấy từ VITE_TRACK_A_TITLE, nội dung là dữ liệu mẫu có gắn nhãn. */
 export function DossierListPage() {
   usePageTitle(env.VITE_TRACK_A_TITLE);
-  const [list, setList] = useState<z.infer<typeof DossierListSchema> | null>(null);
-  const [error, setError] = useState('');
-  useEffect(() => {
-    const ctrl = new AbortController();
-    apiFetch('/dossiers', DossierListSchema, { signal: ctrl.signal })
-      .then(setList)
-      .catch((err: unknown) => !ctrl.signal.aborted && setError(errorMessage(err)));
-    return () => ctrl.abort();
-  }, []);
+  const { data: list, error } = useApiData('/dossiers', DossierListSchema);
   return (
     <>
       <h1>{env.VITE_TRACK_A_TITLE}</h1>
@@ -41,16 +31,8 @@ export function DossierListPage() {
 
 export function DossierDetailPage() {
   const { id = '' } = useParams();
-  const [dossier, setDossier] = useState<Dossier | null>(null);
-  const [error, setError] = useState('');
+  const { data: dossier, error } = useApiData(`/dossiers/${encodeURIComponent(id)}`, DossierSchema);
   usePageTitle(dossier?.title ?? env.VITE_TRACK_A_TITLE);
-  useEffect(() => {
-    const ctrl = new AbortController();
-    apiFetch(`/dossiers/${encodeURIComponent(id)}`, DossierSchema, { signal: ctrl.signal })
-      .then(setDossier)
-      .catch((err: unknown) => !ctrl.signal.aborted && setError(errorMessage(err)));
-    return () => ctrl.abort();
-  }, [id]);
   if (error) return <p role="alert" className="error">{error}</p>;
   if (!dossier) return <p aria-busy="true">Đang tải hồ sơ…</p>;
   return (

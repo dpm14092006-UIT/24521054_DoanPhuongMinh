@@ -1,9 +1,10 @@
-import { ReactionResultSchema, StreakSchema, currentLosingStreak, deltaToSecondFromBottom, rankTable, type Streak } from '@s3t/contracts';
+import { ReactionResultSchema, StreakSchema, currentLosingStreak, deltaToSecondFromBottom, rankTable } from '@s3t/contracts';
 import { useEffect, useId, useState, type FormEvent } from 'react';
 import { z } from 'zod';
 import { useAuthActions, useAuthState } from '../auth/AuthProvider';
 import { SampleNotice } from '../components/SampleNotice';
 import { apiFetch, errorMessage } from '../lib/api';
+import { useApiData } from '../lib/useApiData';
 import { subscribe } from '../realtime/pusher';
 import { usePageTitle } from '../lib/usePageTitle';
 
@@ -14,26 +15,15 @@ export default function ManDanPage() {
   const auth = useAuthState();
   const { getToken, signIn } = useAuthActions();
   const id = useId();
-  const [data, setData] = useState<Streak | null>(null);
-  const [error, setError] = useState('');
+  // reload() tải lại sau khi gửi lời bình hoặc khi Pusher báo có lời bình mới.
+  const { data, error, reload } = useApiData(`/streak/${encodeURIComponent(TEAM)}`, StreakSchema);
   const [text, setText] = useState('');
   const [status, setStatus] = useState('');
-
-  // Tăng version để tải lại (sau khi gửi lời bình hoặc khi Pusher báo có lời bình mới).
-  const [version, setVersion] = useState(0);
-
-  useEffect(() => {
-    const ctrl = new AbortController();
-    apiFetch(`/streak/${encodeURIComponent(TEAM)}`, StreakSchema, { signal: ctrl.signal })
-      .then(setData)
-      .catch((err: unknown) => !ctrl.signal.aborted && setError(errorMessage(err)));
-    return () => ctrl.abort();
-  }, [version]);
 
   useEffect(() => {
     let off: (() => void) | null = null;
     let cancelled = false;
-    void subscribe('mandan', { reaction: () => setVersion((v) => v + 1) }).then((u) => {
+    void subscribe('mandan', { reaction: reload }).then((u) => {
       if (cancelled) u?.();
       else off = u;
     });
@@ -41,7 +31,7 @@ export default function ManDanPage() {
       cancelled = true;
       off?.();
     };
-  }, []);
+  }, [reload]);
 
   const send = async (e: FormEvent) => {
     e.preventDefault();
@@ -58,7 +48,7 @@ export default function ManDanPage() {
       });
       setText('');
       setStatus('Đã gửi lời bình.');
-      setVersion((v) => v + 1);
+      reload();
     } catch (err) {
       setStatus(errorMessage(err));
     }
