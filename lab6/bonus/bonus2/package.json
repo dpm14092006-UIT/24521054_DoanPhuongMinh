@@ -1,7 +1,9 @@
 {
   "name": "uits3t-lab6-agentic-webdev",
   "private": true,
-  "engines": { "node": ">=24.12" },
+  "engines": {
+    "node": ">=24.12"
+  },
   "type": "module",
   "workspaces": [
     "apps/*",
@@ -23,9 +25,14 @@
     "concurrently": "^10.1.0",
     "eslint": "^10.17.0",
     "eslint-plugin-react-hooks": "^7.1.1",
+    "prisma": "^7.10.1",
     "tsx": "^4.23.16",
     "typescript": "5.9",
     "typescript-eslint": "^8.77.0",
     "vitest": "^5.1.2"
+  },
+  "overrides": {
+    "effect": "^3.22.1",
+    "mysql2": "^3.25.0"
   }
 }
