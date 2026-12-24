@@ -8,6 +8,7 @@ export const PostSchema = z.object({
   mediaUrl: z.url(),
   createdAt: z.iso.datetime(),
   clientRequestId: z.string(),
+  moderation: z.enum(['verify', 'reject', 'restore']).optional(),
 });
 export type Post = z.infer<typeof PostSchema>;
 

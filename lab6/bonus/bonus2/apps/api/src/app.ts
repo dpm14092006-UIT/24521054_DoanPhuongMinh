@@ -3,6 +3,7 @@ import express, { type ErrorRequestHandler } from 'express';
 import multer from 'multer';
 import { ZodError } from 'zod';
 import { mediaRouter } from './routes/media';
+import { moderationRouter } from './routes/moderation';
 import { postsRouter } from './routes/posts';
 
 export const app = express();
@@ -14,6 +15,7 @@ app.get('/api/health', (_req, res) => {
 });
 app.use('/api/v2/media', mediaRouter);
 app.use('/api/v2/posts', postsRouter);
+app.use('/api/v2/moderation', moderationRouter);
 
 // Express 5 tự đẩy lỗi của hàm async về đây, không cần try/catch ở từng route.
 const onError: ErrorRequestHandler = (err, _req, res, next) => {

@@ -7,6 +7,7 @@ const postSchema = new Schema(
     caption: { type: String, required: true, maxlength: 500 },
     mediaUrl: { type: String, required: true },
     clientRequestId: { type: String, required: true },
+    moderation: { type: String, enum: ['verify', 'reject', 'restore'] },
   },
   { timestamps: true },
 );

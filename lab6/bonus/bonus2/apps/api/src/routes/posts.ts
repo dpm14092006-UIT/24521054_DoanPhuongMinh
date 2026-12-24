@@ -13,7 +13,7 @@ const CreatePost = z.object({
 });
 
 postsRouter.get('/', async (_req, res) => {
-  res.json(await Post.find().sort({ createdAt: -1 }).limit(20).lean());
+  res.json(await Post.find({ moderation: { $ne: 'reject' } }).sort({ createdAt: -1 }).limit(20).lean());
 });
 
 postsRouter.post('/', verifyFirebaseToken, async (req, res) => {

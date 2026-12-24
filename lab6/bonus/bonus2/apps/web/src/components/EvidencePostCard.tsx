@@ -28,6 +28,7 @@ export function EvidencePostCard({ post, onRetry, onDiscard }: Props) {
         <time dateTime={post.createdAt}>{new Date(post.createdAt).toLocaleString('vi-VN')}</time>
       </header>
       {post.pending && <p className="badge">Đang gửi…</p>}
+      {post.moderation === 'verify' && <p className="badge">Kiểm duyệt viên đã xác minh</p>}
       {post.queued && (
         <div className="actions">
           <p className="badge">Pending Sync</p>
