@@ -1,5 +1,6 @@
 // Bonus 4: POST /api/v2/ai/caption trả chữ dạng stream (text/plain, từng mẩu).
 import { Router } from 'express';
+import { once } from 'node:events';
 import { z } from 'zod';
 import { aiMode, captionStream } from '../lib/aiCaption';
 import { verifyFirebaseToken } from '../middleware/auth';
@@ -23,7 +24,7 @@ aiRouter.post('/caption', verifyFirebaseToken, rateLimit('ai', 5), async (req, r
   try {
     for await (const piece of captionStream(draft, stop.signal)) {
       if (stop.signal.aborted) break;
-      res.write(piece);
+      if (!res.write(piece)) await once(res, 'drain', { signal: stop.signal });
     }
   } catch (err) {
     if (!stop.signal.aborted) {

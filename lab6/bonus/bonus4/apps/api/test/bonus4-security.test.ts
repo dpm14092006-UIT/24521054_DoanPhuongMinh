@@ -17,7 +17,7 @@ const HTML = new TextEncoder().encode('<svg onload=alert(1)>');
 const CLOUD = 'https://res.cloudinary.com/demo-cloud/image/upload/v1/evidence-feed/demo-uid/a1';
 
 function fakeFetch(bytes: Uint8Array, status = 206, contentType = 'image/png') {
-  return vi.fn(async () => new Response(bytes, { status, headers: { 'content-type': contentType } })) as unknown as typeof fetch;
+  return vi.fn(async () => new Response(Uint8Array.from(bytes), { status, headers: { 'content-type': contentType } })) as unknown as typeof fetch;
 }
 
 afterEach(() => vi.restoreAllMocks());
@@ -56,7 +56,7 @@ describe('2. Kiểm lại ảnh đã nằm trên Cloudinary trước khi lưu b�
   it('ảnh PNG thật: cho qua, chỉ xin 12 byte đầu', async () => {
     const f = fakeFetch(PNG);
     await expect(verifyUploadedImage(`${CLOUD}.png`, f)).resolves.toMatchObject({ mime: 'image/png' });
-    const init = (f as unknown as ReturnType<typeof vi.fn>).mock.calls[0][1] as RequestInit;
+    const init = (f as unknown as ReturnType<typeof vi.fn>).mock.calls[0]![1] as RequestInit;
     expect((init.headers as Record<string, string>).Range).toBe('bytes=0-11');
     expect(init.redirect).toBe('error');
   });
@@ -92,7 +92,8 @@ function miniApp() {
   app.use(securityHeaders());
   app.use(corsAllowlist(['http://localhost:5173']));
   app.get('/api/health', (_req, res) => void res.json({ ok: true }));
-  const onError: ErrorRequestHandler = (err, _req, res, _next) => {
+  const onError: ErrorRequestHandler = (err, _req, res, next) => {
+    if (res.headersSent) return next(err);
     const status = Number(err?.status ?? 500);
     res.status(status).json({ error: status >= 500 ? 'Lỗi máy chủ' : String(err.message) });
   };
@@ -154,7 +155,7 @@ describe('4. Nguồn chữ AI dạng stream', () => {
       if (pieces.length === 50) stop.abort();
     }
     expect(pieces.length).toBe(50);
-    expect(pieces[0].length).toBeLessThanOrEqual(3);
+    expect(pieces[0]!.length).toBeLessThanOrEqual(3);
     vi.unstubAllEnvs();
   });
 });

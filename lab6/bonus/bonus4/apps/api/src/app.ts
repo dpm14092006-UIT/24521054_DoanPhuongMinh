@@ -1,13 +1,16 @@
-import cors from 'cors';
 import express, { type ErrorRequestHandler } from 'express';
 import multer from 'multer';
 import { ZodError } from 'zod';
 import { mediaRouter } from './routes/media';
 import { moderationRouter } from './routes/moderation';
 import { postsRouter } from './routes/posts';
+import { aiRouter } from './routes/ai';
+import { corsAllowlist, securityHeaders } from './security/httpHeaders';
 
 export const app = express();
-app.use(cors({ origin: process.env.WEB_ORIGIN ?? 'http://localhost:5173' }));
+app.disable('x-powered-by');
+app.use(securityHeaders());
+app.use(corsAllowlist());
 app.use(express.json({ limit: '20kb' }));
 
 app.get('/api/health', (_req, res) => {
@@ -16,6 +19,7 @@ app.get('/api/health', (_req, res) => {
 app.use('/api/v2/media', mediaRouter);
 app.use('/api/v2/posts', postsRouter);
 app.use('/api/v2/moderation', moderationRouter);
+app.use('/api/v2/ai', aiRouter);
 
 // Express 5 tự đẩy lỗi của hàm async về đây, không cần try/catch ở từng route.
 const onError: ErrorRequestHandler = (err, _req, res, next) => {

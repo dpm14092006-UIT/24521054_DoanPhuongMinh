@@ -1,4 +1,5 @@
 import request from 'supertest';
+vi.mock('../src/security/verifyUploadedImage', () => ({ verifyUploadedImage: vi.fn().mockResolvedValue({ mime: 'image/png', ext: 'png' }) }));
 import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest';
 
 vi.mock('firebase-admin/app', () => ({ initializeApp: vi.fn(), getApps: () => [{}] }));

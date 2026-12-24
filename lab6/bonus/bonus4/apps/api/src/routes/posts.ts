@@ -2,6 +2,7 @@ import { Router } from 'express';
 import { z } from 'zod';
 import { verifyFirebaseToken } from '../middleware/auth';
 import { Post } from '../models/Post';
+import { verifyUploadedImage } from '../security/verifyUploadedImage';
 
 export const postsRouter = Router();
 
@@ -33,6 +34,7 @@ postsRouter.post('/', verifyFirebaseToken, async (req, res) => {
     res.status(200).json(existing); // bấm gửi 2 lần vẫn chỉ có 1 bài
     return;
   }
+  await verifyUploadedImage(body.mediaUrl);
   let post;
   try {
     post = (await Post.create({ ...key, username: user.name, caption: body.caption, mediaUrl: body.mediaUrl })).toJSON();
