@@ -6,3 +6,4 @@ dist-e2e/
 !.env.example
 playwright-report/
 test-results/
+generated/
