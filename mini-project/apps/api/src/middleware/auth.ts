@@ -34,12 +34,16 @@ export function currentUser(res: Response): AuthUser {
 }
 
 /** Firebase Admin SDK (v12+) — chỉ khởi tạo khi AUTH_MODE=firebase. */
-export async function firebaseVerifier(cfg: { projectId: string; clientEmail: string; privateKey: string }): Promise<TokenVerifier> {
+export async function firebaseVerifier(cfg: { projectId: string; clientEmail?: string | undefined; privateKey?: string | undefined }): Promise<TokenVerifier> {
   const { initializeApp, cert, getApps } = await import('firebase-admin/app');
   const { getAuth } = await import('firebase-admin/auth');
-  const app = getApps()[0] ?? initializeApp({ credential: cert({ ...cfg, privateKey: cfg.privateKey.replace(/\\n/g, '\n') }) });
+  // Chữ ký ID token kiểm được chỉ với projectId (khoá công khai của Google). Kiểm token bị thu hồi
+  // thì cần service account, nên chỉ bật khi có.
+  const { projectId, clientEmail, privateKey } = cfg;
+  const credential = clientEmail && privateKey ? cert({ projectId, clientEmail, privateKey: privateKey.replace(/\\n/g, '\n') }) : undefined;
+  const app = getApps()[0] ?? initializeApp(credential ? { projectId, credential } : { projectId });
   return async (token) => {
-    const decoded = await getAuth(app).verifyIdToken(token, true);
+    const decoded = await getAuth(app).verifyIdToken(token, credential !== undefined);
     return { uid: decoded.uid, name: decoded.name ?? decoded.email ?? 'Người dùng' };
   };
 }

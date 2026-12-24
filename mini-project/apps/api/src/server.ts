@@ -13,7 +13,7 @@ await seedSampleData();
 const verify =
   env.AUTH_MODE === 'stub'
     ? stubVerifier
-    : await firebaseVerifier({ projectId: env.FIREBASE_PROJECT_ID ?? '', clientEmail: env.FIREBASE_CLIENT_EMAIL ?? '', privateKey: env.FIREBASE_PRIVATE_KEY ?? '' });
+    : await firebaseVerifier({ projectId: env.FIREBASE_PROJECT_ID ?? '', clientEmail: env.FIREBASE_CLIENT_EMAIL, privateKey: env.FIREBASE_PRIVATE_KEY });
 if (env.AUTH_MODE === 'stub') console.warn('[api] ⚠️ AUTH_MODE=stub: chỉ dùng để chạy thử trên máy');
 
 const pusher =

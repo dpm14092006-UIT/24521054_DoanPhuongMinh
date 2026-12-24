@@ -238,6 +238,11 @@ describe('Bảo mật HTTP và cấu hình', () => {
     expect(res.status).toBe(200);
     expect(res.body.isSample).toBe(true);
   });
+  it('Firebase chỉ cần projectId; service account phải đủ cả hai hoặc không có', () => {
+    const base = { MONGODB_URI: 'mongodb://x', CLOUDINARY_CLOUD_NAME: 'a', CLOUDINARY_API_KEY: 'b', CLOUDINARY_API_SECRET: 'c', FIREBASE_PROJECT_ID: 'demo' };
+    expect(loadEnv(base).AUTH_MODE).toBe('firebase');
+    expect(() => loadEnv({ ...base, FIREBASE_CLIENT_EMAIL: 'a@b.c' })).toThrow(/đi cùng nhau/);
+  });
   it('không cho bật đăng nhập giả ở production', () => {
     expect(() => loadEnv({ NODE_ENV: 'production', AUTH_MODE: 'stub', MONGODB_URI: 'mongodb://x', CLOUDINARY_CLOUD_NAME: 'a', CLOUDINARY_API_KEY: 'b', CLOUDINARY_API_SECRET: 'c' })).toThrow(/stub/);
   });

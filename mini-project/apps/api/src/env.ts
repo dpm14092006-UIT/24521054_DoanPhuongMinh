@@ -22,8 +22,11 @@ const Env = z
   .refine((e) => !(e.NODE_ENV === 'production' && e.AUTH_MODE === 'stub'), {
     message: 'AUTH_MODE=stub chỉ dùng khi chạy thử trên máy, không được bật ở production',
   })
-  .refine((e) => e.AUTH_MODE === 'stub' || (e.FIREBASE_PROJECT_ID && e.FIREBASE_CLIENT_EMAIL && e.FIREBASE_PRIVATE_KEY), {
-    message: 'Thiếu FIREBASE_PROJECT_ID / FIREBASE_CLIENT_EMAIL / FIREBASE_PRIVATE_KEY',
+  .refine((e) => e.AUTH_MODE === 'stub' || e.FIREBASE_PROJECT_ID, {
+    message: 'Thiếu FIREBASE_PROJECT_ID',
+  })
+  .refine((e) => !e.FIREBASE_CLIENT_EMAIL === !e.FIREBASE_PRIVATE_KEY, {
+    message: 'FIREBASE_CLIENT_EMAIL và FIREBASE_PRIVATE_KEY phải đi cùng nhau (hoặc bỏ trống cả hai)',
   });
 
 export type Env = z.infer<typeof Env>;
