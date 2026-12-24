@@ -1,0 +1,33 @@
+name: lab6-bonus2
+services:
+  postgres:
+    image: postgres:17-alpine
+    environment:
+      POSTGRES_DB: lab6_bonus2_test
+      POSTGRES_HOST_AUTH_METHOD: trust
+    ports:
+      - "127.0.0.1:55432:5432"
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres -d lab6_bonus2_test"]
+      interval: 2s
+      timeout: 3s
+      retries: 30
+  redis:
+    image: redis:7-alpine
+    ports:
+      - "127.0.0.1:56379:6379"
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 2s
+      timeout: 3s
+      retries: 30
+  mongo:
+    image: mongo:8
+    command: ["mongod", "--replSet", "lab6", "--bind_ip_all", "--port", "57017"]
+    ports:
+      - "127.0.0.1:57017:57017"
+    healthcheck:
+      test: ["CMD", "mongosh", "--quiet", "--port", "57017", "--eval", "db.adminCommand({ping:1})"]
+      interval: 2s
+      timeout: 5s
+      retries: 30
