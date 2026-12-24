@@ -38,7 +38,9 @@ try {
     tools,
     prompt:
       `Scan the project for exposed secrets. Then audit ${values.url} for WCAG 2.2 AA violations, ` +
-      `fix them in the file "${values.file}" with ${TOOL_PATCH}, and audit again to confirm.`,
+      `fix them in the file "${values.file}" with ${TOOL_PATCH}, and audit again to confirm. ` +
+      // The model cannot read the file: a guessed "find" string fails, the built-in rules do not.
+      'Call the patch tool with only "file" so its built-in fix rules run; never send "edits".',
     onStep: ({ step, toolCalls }) => {
       console.log(`  step ${step}: ${toolCalls.length ? toolCalls.join(', ') : 'answer'}`);
     },
@@ -49,7 +51,9 @@ try {
       const args = typeof request.input === 'object' && request.input !== null ? (request.input as Record<string, unknown>) : {};
       const preview = await client.callTool({ name: TOOL_PATCH, arguments: { ...args, dryRun: true } });
       const structured = preview.structuredContent as { diff?: string } | undefined;
-      console.log(structured?.diff || '(no diff: the file would not change)');
+      // A rejected edit comes back as isError: show why, so the human is not approving blind.
+      const reason = preview.isError ? `(preview failed: ${JSON.stringify(preview.content)})` : '(no diff: the file would not change)';
+      console.log(structured?.diff || reason);
       const answer = (await rl.question('Apply this patch? (y/N) ')).trim().toLowerCase();
       return answer === 'y' || answer === 'yes';
     },
