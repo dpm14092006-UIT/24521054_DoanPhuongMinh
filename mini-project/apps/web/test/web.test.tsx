@@ -51,6 +51,12 @@ describe('feedReducer (Split Context + useReducer)', () => {
     s = feedReducer(s, { type: 'loaded', posts: s.posts });
     expect(s.posts).toHaveLength(1);
   });
+  it('bài realtime tới trước khi tải xong không bị mất khi GET trả về', () => {
+    const live = post({ _id: '65f000000000000000000009', clientRequestId: '99999999-9999-4999-8999-999999999999', createdAt: '2026-12-24T12:00:00.000Z' });
+    let s = feedReducer({ status: 'loading', posts: [] }, { type: 'upsert', post: live });
+    s = feedReducer(s, { type: 'loaded', posts: [post({})] });
+    expect(s.posts.map((p) => p._id)).toEqual([live._id, post({})._id]);
+  });
   it('bài mới nhất đứng đầu', () => {
     const s = feedReducer(
       { status: 'ready', posts: [post({})] },

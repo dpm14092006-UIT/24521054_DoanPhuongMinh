@@ -12,17 +12,20 @@ export type FeedAction =
  * Gộp bài trùng theo _id VÀ clientRequestId: bài mình vừa đăng có thể tới hai lần
  * (phản hồi POST và sự kiện Pusher). Mới nhất đứng đầu.
  */
+function merge(posts: Post[], post: Post): Post[] {
+  const rest = posts.filter((p) => p._id !== post._id && p.clientRequestId !== post.clientRequestId);
+  return [post, ...rest].sort((a, b) => b.createdAt.localeCompare(a.createdAt)).slice(0, 50);
+}
+
 export function feedReducer(state: FeedState, action: FeedAction): FeedState {
   switch (action.type) {
     case 'loaded':
-      return { status: 'ready', posts: action.posts };
+      // Bài tới trước khi GET trả về (Pusher hoặc bài mình vừa đăng) không được bị ghi đè.
+      return { status: 'ready', posts: state.posts.reduce(merge, action.posts) };
     case 'failed':
       return { ...state, status: 'error', error: action.error };
-    case 'upsert': {
-      const rest = state.posts.filter((p) => p._id !== action.post._id && p.clientRequestId !== action.post.clientRequestId);
-      const posts = [action.post, ...rest].sort((a, b) => b.createdAt.localeCompare(a.createdAt)).slice(0, 50);
-      return { ...state, posts };
-    }
+    case 'upsert':
+      return { ...state, posts: merge(state.posts, action.post) };
   }
 }
 
