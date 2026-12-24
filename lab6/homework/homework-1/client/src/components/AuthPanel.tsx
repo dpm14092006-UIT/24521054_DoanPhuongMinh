@@ -44,6 +44,14 @@ export function AuthPanel({ user, ready }: { user: AuthUserView | null; ready: b
     }
   };
 
+  // Called straight from the click so the browser does not block the pop-up.
+  const onGoogle = () => {
+    setError(null);
+    auth.signInWithGoogle?.().catch(() => {
+      setError('Google sign-in failed. Allow the pop-up and try again.');
+    });
+  };
+
   return (
     <form className="auth" onSubmit={onSubmit} noValidate aria-label="Sign in">
       <label htmlFor={ids.email}>Email</label>
@@ -53,6 +61,11 @@ export function AuthPanel({ user, ready }: { user: AuthUserView | null; ready: b
       <button type="submit" disabled={busy}>
         {busy ? 'Signing in…' : 'Sign in'}
       </button>
+      {auth.signInWithGoogle && (
+        <button type="button" onClick={onGoogle}>
+          Sign in with Google
+        </button>
+      )}
       {error && (
         <p role="alert" className="error">
           {error}

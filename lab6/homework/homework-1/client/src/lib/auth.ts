@@ -7,6 +7,8 @@ export interface AuthUserView {
 export interface AuthService {
   subscribe(listener: (user: AuthUserView | null) => void): () => void;
   signIn(email: string, password: string): Promise<void>;
+  /** Only the Firebase service offers it. */
+  signInWithGoogle?(): Promise<void>;
   signOut(): Promise<void>;
   getIdToken(): Promise<string | null>;
 }

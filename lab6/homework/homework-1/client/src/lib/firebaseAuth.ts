@@ -1,5 +1,5 @@
 import { initializeApp } from 'firebase/app';
-import { getAuth, onAuthStateChanged, signInWithEmailAndPassword, signOut } from 'firebase/auth';
+import { getAuth, GoogleAuthProvider, onAuthStateChanged, signInWithEmailAndPassword, signInWithPopup, signOut } from 'firebase/auth';
 import type { AuthService } from './auth';
 import type { ClientEnv } from './env';
 
@@ -19,6 +19,9 @@ export function createFirebaseAuth(env: ClientEnv): AuthService {
       ),
     signIn: async (email, password) => {
       await signInWithEmailAndPassword(auth, email, password);
+    },
+    signInWithGoogle: async () => {
+      await signInWithPopup(auth, new GoogleAuthProvider());
     },
     signOut: () => signOut(auth),
     // getIdToken() refreshes an expired token automatically.
