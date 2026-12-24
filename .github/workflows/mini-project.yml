@@ -44,7 +44,15 @@ jobs:
         with: { node-version-file: mini-project/.nvmrc, cache: npm, cache-dependency-path: mini-project/package-lock.json }
       - run: npm ci
       - run: npx playwright install --with-deps chromium
-      - run: npm test
+      - name: npm test
+        # Log của job cần đăng nhập mới xem được, nên khi đỏ thì đưa phần cuối log lên annotation.
+        run: |
+          set -o pipefail
+          npm test 2>&1 | tee "$RUNNER_TEMP/vitest.log" || {
+            msg=$(sed -e 's/\x1b\[[0-9;]*m//g' -e 's/%/%25/g' "$RUNNER_TEMP/vitest.log" | grep -v '✓' | tail -n 45 | awk '{printf "%s%%0A", $0}')
+            echo "::error title=Vitest::$msg"
+            exit 1
+          }
 
   e2e:
     name: 3. Playwright + axe (WCAG 2.2 AA)
