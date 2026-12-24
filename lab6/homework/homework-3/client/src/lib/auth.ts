@@ -12,6 +12,8 @@ export interface AuthAdapter {
   /** Subscribes to sign-in changes; returns an unsubscribe function. */
   onChange(listener: (user: SessionUser | null) => void): () => void;
   signIn(identifier: string, password: string): Promise<void>;
+  /** Only Firebase offers it; the dev and unconfigured adapters leave it out. */
+  signInWithGoogle?(): Promise<void>;
   signOut(): Promise<void>;
   getToken(): Promise<string | null>;
 }
@@ -89,6 +91,10 @@ export function createFirebaseAuth(config: FirebaseConfig): AuthAdapter {
     async signIn(email, password) {
       const { auth, authMod } = await ready;
       await authMod.signInWithEmailAndPassword(auth, email.trim(), password);
+    },
+    async signInWithGoogle() {
+      const { auth, authMod } = await ready;
+      await authMod.signInWithPopup(auth, new authMod.GoogleAuthProvider());
     },
     async signOut() {
       const { auth, authMod } = await ready;

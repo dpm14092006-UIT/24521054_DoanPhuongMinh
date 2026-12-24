@@ -6,7 +6,7 @@ post-match fan reaction stories, a GitHub Actions quality gate and Sentry RUM (s
 > The league, clubs and results are fictional demo data entered by admins. Nothing is pulled from a real football provider.
 
 ## Checklist và hình (slide 21, 32)
-Chạy trên máy với dữ liệu giả lập và đăng nhập thử.
+Chạy trên máy, dữ liệu trận đấu là hư cấu. Hình 1 dùng đăng nhập Google qua Firebase, Pusher thật và MongoDB 8 trong Docker (không phải Atlas).
 
 - [x] Đếm chuỗi thua, áp chót bảng, fan reaction stories
 Hình (chỉ lưu trên máy, không đưa lên GitHub): `screenshots/01-streak-bang-stories.png`

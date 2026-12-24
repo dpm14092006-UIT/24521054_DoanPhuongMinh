@@ -45,6 +45,14 @@ export function AuthBar({ session }: { session: Session }) {
     }
   };
 
+  // Not awaited before the popup call: browsers only open it directly from the click.
+  const onGoogle = () => {
+    setError(null);
+    auth.signInWithGoogle?.().catch(() => {
+      setError('Google sign-in failed. Allow the pop-up and try again.');
+    });
+  };
+
   const dev = auth.kind === 'dev';
   return (
     <form className="auth auth--form" onSubmit={(e) => void onSubmit(e)} aria-label="Sign in">
@@ -61,6 +69,11 @@ export function AuthBar({ session }: { session: Session }) {
       <button type="submit" className="btn" disabled={busy}>
         {busy ? 'Signing in…' : 'Sign in'}
       </button>
+      {auth.signInWithGoogle && (
+        <button type="button" className="btn btn--ghost" onClick={onGoogle}>
+          Sign in with Google
+        </button>
+      )}
       {error && (
         <p role="alert" className="error-text">
           {error}
