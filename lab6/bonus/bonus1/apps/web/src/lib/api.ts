@@ -1,0 +1,54 @@
+import { z } from 'zod';
+import { type Post, PostSchema } from '../types/post';
+import { auth } from './firebase';
+
+async function request(path: string, init: RequestInit = {}): Promise<unknown> {
+  const res = await fetch(path, init);
+  if (!res.ok) throw new Error(`Máy chủ trả về lỗi ${res.status}`);
+  return res.json();
+}
+
+async function authedPost(path: string, body: unknown): Promise<unknown> {
+  const token = await auth?.currentUser?.getIdToken();
+  if (!token) throw new Error('Bạn cần đăng nhập trước');
+  return request(path, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` },
+    body: JSON.stringify(body),
+  });
+}
+
+export async function fetchPosts(signal: AbortSignal): Promise<Post[]> {
+  return z.array(PostSchema).parse(await request('/api/v2/posts', { signal }));
+}
+
+export async function createPost(body: { caption: string; mediaUrl: string; clientRequestId: string }) {
+  return PostSchema.parse(await authedPost('/api/v2/posts', body));
+}
+
+const SignSchema = z.object({
+  uploadUrl: z.url(),
+  fields: z.record(z.string(), z.union([z.string(), z.number()])),
+});
+
+export async function uploadImage(file: File, onProgress: (percent: number) => void): Promise<string> {
+  const signed = SignSchema.parse(await authedPost('/api/v2/media/sign', { mimeType: file.type, size: file.size }));
+  const form = new FormData();
+  for (const [key, value] of Object.entries(signed.fields)) form.append(key, String(value));
+  form.append('file', file);
+
+  // Dùng XMLHttpRequest vì fetch chưa báo được % đã tải lên.
+  return new Promise((resolve, reject) => {
+    const xhr = new XMLHttpRequest();
+    xhr.open('POST', signed.uploadUrl);
+    xhr.upload.onprogress = (e) => {
+      if (e.lengthComputable) onProgress(Math.round((e.loaded / e.total) * 100));
+    };
+    xhr.onerror = () => reject(new Error('Mất mạng khi tải ảnh'));
+    xhr.onload = () => {
+      if (xhr.status !== 200) return reject(new Error(`Kho ảnh từ chối (${xhr.status})`));
+      resolve(z.object({ secure_url: z.url() }).parse(JSON.parse(xhr.responseText)).secure_url);
+    };
+    xhr.send(form);
+  });
+}

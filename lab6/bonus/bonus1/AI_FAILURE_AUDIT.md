@@ -1,0 +1,32 @@
+# AI_FAILURE_AUDIT.md
+
+Mỗi lỗi ghi đủ 4 phần theo slide 18, cộng ngày và commit hash theo slide 29.
+Ba mục dưới là lỗi thật gặp khi dựng dự án này cùng Claude. Hãy đọc, tự kiểm lại, điền commit hash của bạn và thêm các lỗi bạn tự gặp.
+
+## 1. API Playwright đã bị gỡ (24/12/2026)
+- **Prompt:** "Hướng dẫn tôi làm homework" kèm slide Lab 6 (code mẫu slide 31).
+- **Output sai:** `const snapshot = await page.accessibility.snapshot();`
+- **Nguyên nhân:** code mẫu dựa trên Playwright đời cũ. Bản 1.66 không còn `page.accessibility`: `error TS2339: Property 'accessibility' does not exist on type 'Page'`.
+- **Cách sửa đã kiểm chứng:** dùng `page.locator('body').ariaSnapshot()` và axe-core; test trong `packages/mcp-audit-server/test/tools.test.ts`.
+- **Commit:** _điền hash_
+
+## 2. Bản nháp API bỏ sót race condition khi gửi trùng (24/12/2026)
+- **Prompt:** như mục 1, phần `POST /api/v2/posts`.
+- **Output sai:** chỉ `findOne` rồi `create`. Hai yêu cầu tới cùng lúc đều thấy "chưa có bài", yêu cầu thứ hai bị unique index chặn và trả HTTP 500.
+- **Nguyên nhân:** AI viết theo luồng tuần tự, không xét khoảng hở giữa kiểm tra và ghi.
+- **Cách sửa đã kiểm chứng:** bắt lỗi MongoDB `11000` rồi trả lại bài đã có; test "hai yêu cầu tới cùng lúc".
+- **Commit:** _điền hash_
+
+## 3. Bản nháp vi phạm lint (24/12/2026)
+- **Prompt:** như mục 1, phần error middleware.
+- **Output sai:** `(err, _req, res, _next) => {` khai báo `_next` nhưng không dùng.
+- **Nguyên nhân:** Express nhận diện error middleware bằng đủ 4 tham số nên AI thêm cho đủ, quên trường hợp response đã gửi dở.
+- **Cách sửa đã kiểm chứng:** `if (res.headersSent) return next(err);`, ESLint hết lỗi.
+- **Commit:** _điền hash_
+
+## Mẫu cho lỗi bạn tự gặp
+- **Prompt:**
+- **Output sai:**
+- **Nguyên nhân:**
+- **Cách sửa đã kiểm chứng:**
+- **Commit:**

@@ -1,0 +1,55 @@
+import * as Sentry from '@sentry/react';
+import { type User, onAuthStateChanged } from 'firebase/auth';
+import { useEffect, useState } from 'react';
+import { EvidencePostCard } from './components/EvidencePostCard';
+import { EvidenceUploadForm } from './components/EvidenceUploadForm';
+import { type StoryProps, StoriesStrip } from './components/StoriesStrip';
+import { StreakTracker } from './components/StreakTracker';
+import { useSocialFeed } from './hooks/useSocialFeed';
+import { auth, login, logout } from './lib/firebase';
+
+// Nội dung mẫu: thay bằng thông tin bạn đã kiểm chứng.
+const INCIDENTS: StoryProps[] = [
+  { id: 's1', title: 'Mốc 1', text: 'Tóm tắt diễn biến, kèm nguồn.' },
+  { id: 's2', title: 'Mốc 2', text: 'Ảnh hoặc video đối chiếu.' },
+  { id: 's3', title: 'Mốc 3', text: 'Phản hồi từ các bên liên quan.' },
+];
+
+export default function App() {
+  const [user, setUser] = useState<User | null>(null);
+  const [authError, setAuthError] = useState('');
+  const { posts, error, upsert, rollback } = useSocialFeed();
+
+  // Mảng [] = chỉ đăng ký một lần, không đăng ký lại mỗi lần gõ phím
+  useEffect(() => (auth ? onAuthStateChanged(auth, setUser) : undefined), []);
+
+  async function handleAuth() {
+    setAuthError('');
+    try {
+      await (user ? logout() : login());
+    } catch (e) {
+      setAuthError(e instanceof Error ? e.message : 'Đăng nhập thất bại');
+    }
+  }
+
+  return (
+    <Sentry.ErrorBoundary fallback={<p role="alert">Trang gặp lỗi, hãy tải lại.</p>}>
+      <header className="topbar">
+        <h1>#JusticeForHimassTanVuu</h1>
+        <button type="button" onClick={handleAuth}>{user ? `Đăng xuất (${user.displayName})` : 'Đăng nhập Google'}</button>
+      </header>
+      <main>
+        {authError && <p role="alert" className="error">{authError}</p>}
+        <StoriesStrip heading="Diễn biến sự việc" stories={INCIDENTS} />
+        <EvidenceUploadForm user={user} upsert={upsert} rollback={rollback} />
+        <section aria-label="Bảng tin">
+          <h2>Bảng tin</h2>
+          {error && <p role="alert" className="error">{error}</p>}
+          {!error && posts.length === 0 && <p>Chưa có bài nào.</p>}
+          {posts.map((post) => <EvidencePostCard key={post.clientRequestId} post={post} />)}
+        </section>
+        <StreakTracker />
+      </main>
+    </Sentry.ErrorBoundary>
+  );
+}

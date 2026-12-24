@@ -1,0 +1,25 @@
+{
+  "team": "Man Dan FC",
+  "relegationSpots": 3,
+  "matches": [
+    { "date": "2026-11-21", "opponent": "Sông Hàn United", "goalsFor": 2, "goalsAgainst": 1 },
+    { "date": "2026-11-28", "opponent": "Thủ Đức City", "goalsFor": 0, "goalsAgainst": 2 },
+    { "date": "2026-12-05", "opponent": "Linh Trung Rovers", "goalsFor": 1, "goalsAgainst": 3 },
+    { "date": "2026-12-12", "opponent": "Dĩ An Athletic", "goalsFor": 0, "goalsAgainst": 1 },
+    { "date": "2026-12-19", "opponent": "Suối Tiên FC", "goalsFor": 1, "goalsAgainst": 4 }
+  ],
+  "table": [
+    { "team": "Suối Tiên FC", "points": 38, "goalDiff": 21 },
+    { "team": "Thủ Đức City", "points": 33, "goalDiff": 14 },
+    { "team": "Sông Hàn United", "points": 24, "goalDiff": 3 },
+    { "team": "Linh Trung Rovers", "points": 19, "goalDiff": -2 },
+    { "team": "Dĩ An Athletic", "points": 14, "goalDiff": -8 },
+    { "team": "Man Dan FC", "points": 11, "goalDiff": -13 },
+    { "team": "Bến Nghé Town", "points": 8, "goalDiff": -15 }
+  ],
+  "reactions": [
+    { "id": "r1", "title": "Khán đài A", "text": "Lại thua, nhưng tuần sau vẫn đi cổ vũ." },
+    { "id": "r2", "title": "Hội CĐV", "text": "Hàng thủ cần xem lại băng hình trận này." },
+    { "id": "r3", "title": "Fan lâu năm", "text": "Còn mùa giải là còn hy vọng trụ hạng." }
+  ]
+}

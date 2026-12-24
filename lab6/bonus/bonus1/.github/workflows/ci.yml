@@ -1,0 +1,22 @@
+name: Full-Stack CI Quality Pipeline
+on: [push, pull_request]
+permissions:
+  contents: read
+jobs:
+  quality-gate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 24, cache: npm }
+      - run: npm ci
+      - name: TypeScript Strict Check
+        run: npm run typecheck
+      - name: Linter Check
+        run: npm run lint
+      - name: Unit & Integration Tests
+        run: npm run test
+      - name: Install Playwright Browsers
+        run: npx playwright install --with-deps chromium
+      - name: End-to-End Tests
+        run: npx playwright test
