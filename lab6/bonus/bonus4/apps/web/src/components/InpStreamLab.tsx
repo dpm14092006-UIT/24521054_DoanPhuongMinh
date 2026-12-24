@@ -1,10 +1,10 @@
 // Bonus 4: phòng thử INP. Mở trang với ?inp-lab, so sánh 2 cách nhận token rồi bấm nút "Bấm thử" lúc chữ đang chạy.
 // Không gọi mạng, không cần đăng nhập: token do máy tự sinh rất dồn dập để thấy rõ khác biệt.
-import { useCallback, useEffect, useId, useRef, useState } from 'react';
+import { memo, useCallback, useEffect, useId, useRef, useState } from 'react';
 import { useTokenStream } from '../hooks/useTokenStream';
 
 type Mode = 'naive' | 'batched';
-const TOKEN_COUNT = 3000;
+const TOKEN_COUNT = 1000;
 const WORDS = 'minh chứng hiện trường kiểm duyệt nguồn tin xác minh cộng đồng ảnh gốc thời gian địa điểm'.split(' ');
 
 async function* fakeTokens(signal?: AbortSignal): AsyncGenerator<string> {
@@ -15,7 +15,7 @@ async function* fakeTokens(signal?: AbortSignal): AsyncGenerator<string> {
 }
 
 // Vẽ từng chữ thành một <span> cho cố tình "nặng", giống khung chat có định dạng.
-function HeavyText({ text, onRender }: { text: string; onRender: () => void }) {
+const HeavyText = memo(function HeavyText({ text, onRender }: { text: string; onRender: () => void }) {
   useEffect(() => { onRender(); });
   return (
     <p className="inp-lab__text">
@@ -24,7 +24,7 @@ function HeavyText({ text, onRender }: { text: string; onRender: () => void }) {
       ))}
     </p>
   );
-}
+});
 
 export function InpStreamLab() {
   const id = useId();
