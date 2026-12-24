@@ -11,3 +11,8 @@ keeps its own log next to the code it fixes:
 
 Common thread: the slide code contracts were treated as AI output to verify, not as truth. Each fix is backed by a
 test that failed before it (or by `npm audit` / the linter), listed in the "Proof" column of each log.
+
+## Tracked env file in Homework 3
+
+- **Wrong output:** the first version committed `homework-3/client/.env.e2e`. It held no secrets, but the repository rules forbid committing `.env` files and slide 33 penalises committed secrets.
+- **Fix:** the E2E settings now come from `webServer.env` in `playwright.config.ts`; the file and its `.gitignore` exception were removed. Playwright: 28/28.
