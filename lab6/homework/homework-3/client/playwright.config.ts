@@ -46,6 +46,18 @@ export default defineConfig({
       url: `http://localhost:${WEB_PORT}`,
       reuseExistingServer: !process.env.CI,
       timeout: 120_000,
+      // No .env file in the repository: the E2E build gets its non-secret settings from here.
+      env: {
+        VITE_API_BASE_URL: `http://localhost:${API_PORT}`,
+        VITE_PUSHER_KEY: '',
+        VITE_POLL_MS: '1000',
+        VITE_FIREBASE_API_KEY: '',
+        VITE_FIREBASE_AUTH_DOMAIN: '',
+        VITE_FIREBASE_PROJECT_ID: '',
+        VITE_FIREBASE_APP_ID: '',
+        VITE_SENTRY_DSN: '',
+        VITE_DEV_AUTH: 'true',
+      },
     },
   ],
 });
