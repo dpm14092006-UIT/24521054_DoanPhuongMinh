@@ -84,7 +84,7 @@ const feed = (page: Page) => page.getByRole('region', { name: 'Bảng tin' }).ge
 async function shot(page: Page, name: string) {
   if (!process.env.SHOTS) return;
   await page.getByRole('region', { name: 'Bảng tin' }).evaluate((el) => el.scrollIntoView());
-  await page.screenshot({ path: `screenshots/${name}.png` });
+  await page.screenshot({ path: `screenshots/mock-${name}.png` });
 }
 
 let problems: string[];
