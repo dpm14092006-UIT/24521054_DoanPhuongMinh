@@ -1,0 +1,91 @@
+name: Lab 6 Bonus 3 MCP PR Reviewer
+
+on:
+  pull_request:
+    paths:
+      - 'lab6/bonus/bonus3/**'
+      - '.github/workflows/lab6-bonus3-pr-review.yml'
+  workflow_dispatch:
+
+permissions: {}
+concurrency:
+  group: bonus3-review-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  audit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions: { contents: read }
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.base.sha || github.sha }}
+          path: trusted
+          persist-credentials: false
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+          path: pr
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: trusted/lab6/bonus/bonus3/package-lock.json
+      - run: npm ci
+        working-directory: trusted/lab6/bonus/bonus3
+      - run: npx playwright install --with-deps chromium
+        working-directory: trusted/lab6/bonus/bonus3
+      - name: Build isolated preview from PR without secrets
+        run: docker build -f trusted/lab6/bonus/bonus3/Dockerfile.preview -t bonus3-preview pr/lab6/bonus/bonus3
+      - name: Run preview container
+        run: |
+          docker run -d --name bonus3-preview --cap-drop=ALL --security-opt=no-new-privileges -p 127.0.0.1:4173:8080 bonus3-preview
+          curl --retry 30 --retry-connrefused --retry-delay 1 -sf http://localhost:4173 > /dev/null
+      - name: Trusted Playwright WCAG and Web Vitals audit
+        run: npm run audit -w packages/mcp-audit-server
+        working-directory: trusted/lab6/bonus/bonus3
+        env:
+          FINDINGS_FILE: ${{ github.workspace }}/findings/findings.json
+          AUDIT_ARTIFACT_DIR: ${{ github.workspace }}/findings/audit-artifacts
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: bonus3-findings
+          path: findings/
+          retention-days: 7
+
+  review:
+    needs: audit
+    if: github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions: { contents: read, pull-requests: write }
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.base.sha }}
+          path: trusted
+          persist-credentials: false
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
+          path: pr
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with: { node-version: 24 }
+      - run: npm ci
+        working-directory: trusted/lab6/bonus/bonus3
+      - uses: actions/download-artifact@v4
+        with: { name: bonus3-findings, path: findings }
+      - name: Review with trusted code and comment without merge permission
+        run: npm run review -w packages/mcp-audit-server
+        working-directory: trusted/lab6/bonus/bonus3
+        env:
+          AUDIT_ROOT: ${{ github.workspace }}/pr/lab6/bonus/bonus3
+          FINDINGS_FILE: ${{ github.workspace }}/findings/findings.json
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          GITHUB_TOKEN: ${{ github.token }}
+          PR_NUMBER: ${{ github.event.pull_request.number }}
+          GEMINI_REQUIRED: '1'
