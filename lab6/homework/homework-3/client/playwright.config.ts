@@ -3,7 +3,7 @@
 import { defineConfig, devices } from '@playwright/test';
 
 const API_PORT = 5103;
-const WEB_PORT = 4173;
+const WEB_PORT = Number(process.env.E2E_WEB_PORT ?? 4173);
 // Local override for machines where `npx playwright install` cannot download browsers.
 const executablePath = process.env.PW_CHROMIUM_PATH;
 const launchOptions = executablePath ? { executablePath, args: ['--no-sandbox'] } : {};
