@@ -33,6 +33,32 @@ describe('POST /mcp', () => {
     expect(tools.every((t) => t.annotations?.readOnlyHint)).toBe(true);
     await client.close();
   });
+  it('400 khi Host không phải loopback (DNS rebinding)', async () => {
+    expect((await post({ Origin: ALLOWED_ORIGIN, Host: 'evil.example' })).status).toBe(400);
+  });
+  it('400 khi thiếu MCP-Protocol-Version hoặc Mcp-Method', async () => {
+    expect((await post({ Origin: ALLOWED_ORIGIN })).status).toBe(400);
+    expect((await post({ Origin: ALLOWED_ORIGIN, 'MCP-Protocol-Version': '2026-07-28' })).status).toBe(400);
+  });
+  it('400 khi Mcp-Method không khớp JSON-RPC body', async () => {
+    expect((await post({ Origin: ALLOWED_ORIGIN, 'MCP-Protocol-Version': '2026-07-28', 'Mcp-Method': 'tools/call' })).status).toBe(400);
+  });
+  it('chỉ nhận POST /mcp và không mở kết nối SSE legacy', async () => {
+    const headers = { Origin: ALLOWED_ORIGIN };
+    expect((await fetch(`http://127.0.0.1:${port}/mcp`, { headers })).status).toBe(405);
+    expect((await fetch(`http://127.0.0.1:${port}/sse`, { headers })).status).toBe(404);
+  });
+  it('hai client độc lập đều gọi được, không có công cụ ghi hay session', async () => {
+    const a = await connectHttp(port);
+    const b = await connectHttp(port);
+    try {
+      expect((await a.listTools()).tools).toHaveLength(3);
+      expect((await b.listTools()).tools).toHaveLength(3);
+      await expect(a.callTool({ name: 'propose_a11y_patch', arguments: {} })).rejects.toThrow();
+    } finally {
+      await Promise.all([a.close(), b.close()]);
+    }
+  });
 });
 
 it('Gemini gọi công cụ MCP rồi trả lời; công cụ lạ bị chặn', async () => {
@@ -55,6 +81,11 @@ describe('báo cáo', () => {
   const ok = { secrets: [], wcag: [], lcp: 900, inp: 40 };
   it('đạt hết thì không báo lỗi', () => expect(hasProblem(ok)).toBe(false));
   it('LCP vượt ngưỡng thì báo lỗi', () => expect(hasProblem({ ...ok, lcp: 2501 })).toBe(true));
+  it('không đo được INP hoặc LCP thì check thất bại', () => {
+    expect(hasProblem({ ...ok, inp: null })).toBe(true);
+    expect(hasProblem({ ...ok, lcp: null })).toBe(true);
+    expect(hasProblem({ ...ok, inp: 201 })).toBe(true);
+  });
   it('nội dung độc hại không phá được comment', () => {
     const md = toMarkdown({ ...ok, wcag: [{ rule: 'x|y', detail: '<img src=x> @admin [a](https://evil.example)' }] }, '@all <b>');
     expect(md).not.toMatch(/<img|@admin|@all|https:\/\/evil|\]\(/);

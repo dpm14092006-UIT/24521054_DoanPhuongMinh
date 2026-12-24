@@ -2,8 +2,8 @@ import { z } from 'zod';
 
 export const BrowserFindings = z.object({
   wcag: z.array(z.object({ rule: z.string().max(100), detail: z.string().max(500) })).max(100),
-  lcp: z.number().nullable(),
-  inp: z.number().nullable(),
+  lcp: z.number().nonnegative().nullable(),
+  inp: z.number().nonnegative().nullable(),
 });
 export const SecretFindings = z.object({
   findings: z.array(z.object({ file: z.string(), line: z.number(), kind: z.string(), preview: z.string() })),
@@ -20,7 +20,7 @@ const cell = (s: string) => clean(s).replace(/\s+/g, ' ').slice(0, 200);
 const vital = (v: number | null, limit: number) => (v === null ? '⚠️ không đo được' : v <= limit ? '✅' : '❌');
 
 export const hasProblem = (r: Report) =>
-  r.secrets.length > 0 || r.wcag.length > 0 || r.lcp === null || r.lcp > 2500 || (r.inp ?? 0) > 200;
+  r.secrets.length > 0 || r.wcag.length > 0 || r.lcp === null || r.lcp > 2500 || r.inp === null || r.inp > 200;
 
 export function toMarkdown(r: Report, aiSummary: string): string {
   const rows = [
