@@ -25,7 +25,9 @@ export function registerWcagTool(server: McpServer) {
       const browser = await chromium.launch().catch((e: Error) => e);
       if (browser instanceof Error) return toolError(browser);
       try {
-        const page = await browser.newPage();
+        // AxeBuilder yêu cầu trang tạo từ context, browser.newPage() sẽ bị từ chối.
+        const context = await browser.newContext();
+        const page = await context.newPage();
         await page.goto(url, { waitUntil: 'networkidle', timeout: 15_000 });
         const res = await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa', 'wcag21aa', 'wcag22aa']).analyze();
         return toolOk(
