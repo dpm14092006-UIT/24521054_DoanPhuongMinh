@@ -174,3 +174,34 @@ test('bị từ chối khi gửi lại thì hiện lý do và bỏ được bài
   await expect(feed(page)).toHaveCount(0);
   expect(await drafts(page)).toHaveLength(0);
 });
+
+test('đổi tài khoản giữa lúc flush không gửi bản nháp của người cũ bằng token người mới', async ({ page, context }) => {
+  const fake = await fakeBackend(page);
+  await open(page);
+  await goOffline(context, fake);
+  await send(page, 'Bản nháp chỉ thuộc u1');
+  await expect(page.getByText('Pending Sync')).toBeVisible();
+
+  let release!: () => void;
+  let started!: () => void;
+  const hold = new Promise<void>(resolve => { release = resolve; });
+  const signing = new Promise<void>(resolve => { started = resolve; });
+  await page.route('**/api/v2/media/sign', async (route) => {
+    started();
+    await hold;
+    await route.fulfill({ json: { uploadUrl: 'https://api.cloudinary.com/v1_1/demo/image/upload', fields: {}, ttl: 3600 } });
+  });
+  await goOnline(context, fake);
+  await signing;
+  await page.evaluate(() => window.dispatchEvent(new CustomEvent('lab6-test-auth', { detail: { uid: 'u2' } })));
+  await expect(page.getByRole('button', { name: 'Đăng xuất (u2 (demo))' })).toBeVisible();
+  release();
+  await expect(page.getByText('Pending Sync')).toHaveCount(0);
+  expect(fake.postRequests).toHaveLength(0);
+  expect((await drafts(page)).map(d => d.uid)).toEqual(['u1']);
+
+  await page.evaluate(() => window.dispatchEvent(new CustomEvent('lab6-test-auth', { detail: { uid: 'u1' } })));
+  await expect.poll(async () => (await drafts(page)).length).toBe(0);
+  expect(fake.posts).toHaveLength(1);
+  expect(fake.posts[0]?.authorUid).toBe('u1');
+});
