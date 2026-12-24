@@ -12,9 +12,11 @@ export function startChangeStreams(pusher: Broadcaster): () => Promise<void> {
   const streams: ChangeStream[] = [];
   const safe = (p: Promise<unknown>) => p.catch((e: unknown) => console.error('[pusher] gửi thất bại', e));
 
-  const posts = PostModel.watch([{ $match: { operationType: 'insert' } }]);
+  const posts = PostModel.watch([{ $match: { operationType: { $in: ['insert', 'update', 'delete'] } } }], { fullDocument: 'updateLookup' });
   posts.on('change', (ch) => {
     if (ch.operationType === 'insert') void safe(pusher.trigger('posts', 'inserted', toPost(ch.fullDocument)));
+    else if (ch.operationType === 'update' && ch.fullDocument) void safe(pusher.trigger('posts', 'updated', toPost(ch.fullDocument)));
+    else if (ch.operationType === 'delete') void safe(pusher.trigger('posts', 'deleted', { _id: ch.documentKey._id.toString() }));
   });
   streams.push(posts);
 

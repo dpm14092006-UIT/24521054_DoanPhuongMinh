@@ -1,5 +1,5 @@
-import { CreatePostSchema, PostListSchema } from '@s3t/contracts';
-import { Router } from 'express';
+import { CreatePostSchema, PostListSchema, PostRefSchema, UpdatePostSchema } from '@s3t/contracts';
+import { type Response, Router } from 'express';
 import { z } from 'zod';
 import { toPost } from '../lib/dto';
 import { type TokenVerifier, currentUser, requireAuth } from '../middleware/auth';
@@ -35,6 +35,27 @@ export function postsRouter(verify: TokenVerifier, cloudName: string): Router {
       }
       res.status(200).json(toPost(existing));
     }
+  });
+
+  // Điều kiện authorUid nằm ngay trong truy vấn: kiểm tra quyền và ghi là một thao tác.
+  const refuse = async (res: Response, _id: string) => {
+    if (await PostModel.exists({ _id })) res.status(403).json({ error: 'Chỉ tác giả được sửa hoặc xoá bài này' });
+    else res.status(404).json({ error: 'Không có bài này' });
+  };
+
+  router.patch('/:id', requireAuth(verify), async (req, res) => {
+    const { _id } = PostRefSchema.parse({ _id: req.params.id });
+    const change = UpdatePostSchema.parse(req.body);
+    const doc = await PostModel.findOneAndUpdate({ _id, authorUid: currentUser(res).uid }, { $set: change }, { new: true }).lean();
+    if (!doc) return refuse(res, _id);
+    res.json(toPost(doc));
+  });
+
+  router.delete('/:id', requireAuth(verify), async (req, res) => {
+    const { _id } = PostRefSchema.parse({ _id: req.params.id });
+    const doc = await PostModel.findOneAndDelete({ _id, authorUid: currentUser(res).uid }).lean();
+    if (!doc) return refuse(res, _id);
+    res.status(204).end();
   });
   return router;
 }

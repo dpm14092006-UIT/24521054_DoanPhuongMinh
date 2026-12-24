@@ -33,7 +33,7 @@ export default function ManDanPage() {
   useEffect(() => {
     let off: (() => void) | null = null;
     let cancelled = false;
-    void subscribe('mandan', 'reaction', () => setVersion((v) => v + 1)).then((u) => {
+    void subscribe('mandan', { reaction: () => setVersion((v) => v + 1) }).then((u) => {
       if (cancelled) u?.();
       else off = u;
     });

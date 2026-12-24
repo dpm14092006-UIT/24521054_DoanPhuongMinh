@@ -37,6 +37,10 @@ export const CreatePostSchema = z.object({
 });
 export type CreatePost = z.infer<typeof CreatePostSchema>;
 
+/** Chủ bài chỉ được sửa chú thích; ảnh, tác giả và chủ đề giữ nguyên. */
+export const UpdatePostSchema = CreatePostSchema.pick({ caption: true }).strict();
+export const PostRefSchema = z.object({ _id: ObjectId });
+
 export const SignRequestSchema = z.object({
   mimeType: z.enum(ALLOWED_MIME),
   size: z.number().int().positive().max(MAX_UPLOAD_BYTES),

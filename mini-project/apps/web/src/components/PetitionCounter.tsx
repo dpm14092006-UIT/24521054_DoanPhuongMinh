@@ -24,9 +24,11 @@ export function PetitionCounter({ petitionId }: { petitionId: string }) {
       .catch((err: unknown) => !ctrl.signal.aborted && setError(errorMessage(err)));
     let off: (() => void) | null = null;
     let cancelled = false;
-    void subscribe('petitions', 'updated', (data) => {
-      const live = Live.safeParse(data);
-      if (live.success && live.data._id === petitionId) setPetition((p) => (p ? { ...p, count: live.data.count } : p));
+    void subscribe('petitions', {
+      updated: (data) => {
+        const live = Live.safeParse(data);
+        if (live.success && live.data._id === petitionId) setPetition((p) => (p ? { ...p, count: live.data.count } : p));
+      },
     }).then((u) => {
       if (cancelled) u?.();
       else off = u;

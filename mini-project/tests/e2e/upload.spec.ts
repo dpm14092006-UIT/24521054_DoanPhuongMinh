@@ -29,6 +29,16 @@ test('đăng ảnh: chữ ký từ API, file đi thẳng lên Cloudinary (giả 
   await expect(page.getByRole('status').filter({ hasText: 'Đã đăng bài.' })).toBeVisible();
   await expect(page.getByRole('article').filter({ hasText: caption })).toBeVisible();
 
+  // CRUD: tác giả sửa chú thích rồi xoá chính bài vừa đăng.
+  const card = page.getByRole('article').filter({ hasText: caption });
+  await card.getByRole('button', { name: 'Sửa' }).click();
+  await page.getByLabel('Sửa chú thích').fill(`${caption} đã sửa`);
+  await page.getByRole('button', { name: 'Lưu' }).click();
+  const edited = page.getByRole('article').filter({ hasText: `${caption} đã sửa` });
+  await edited.getByRole('button', { name: 'Xoá' }).click();
+  await edited.getByRole('button', { name: 'Xác nhận xoá' }).click();
+  await expect(edited).toHaveCount(0);
+
   expect(apiMultipart).toEqual([]);
   expect(cloudinaryForm).toContain('name="signature"');
   expect(cloudinaryForm).not.toContain('stub-secret-not-real');

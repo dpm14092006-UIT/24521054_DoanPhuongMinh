@@ -14,7 +14,7 @@ export function corsAllowlist(origins: string[]): RequestHandler {
   return cors({
     origin: (origin, cb) => cb(null, !origin || origins.includes(origin)),
     allowedHeaders: ['Authorization', 'Content-Type'],
-    methods: ['GET', 'POST'],
+    methods: ['GET', 'POST', 'PATCH', 'DELETE'],
   });
 }
 

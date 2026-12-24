@@ -133,6 +133,40 @@ describe('Bài đăng', () => {
   });
 });
 
+describe('Sửa và xoá bài (CRUD, chỉ tác giả)', () => {
+  const create = async () =>
+    (await request(app).post('/api/v2/posts').set(auth('chu-bai')).send({ caption: 'Trước khi sửa', mediaUrl: img('crud.jpg'), track: 'A', clientRequestId: randomUUID() })).body as { _id: string };
+
+  it('thiếu token → 401', async () => {
+    const { _id } = await create();
+    expect((await request(app).patch(`/api/v2/posts/${_id}`).send({ caption: 'Hack' })).status).toBe(401);
+    expect((await request(app).delete(`/api/v2/posts/${_id}`)).status).toBe(401);
+  });
+  it('người khác → 403 và dữ liệu giữ nguyên', async () => {
+    const { _id } = await create();
+    expect((await request(app).patch(`/api/v2/posts/${_id}`).set(auth('ke-khac')).send({ caption: 'Đổi trộm' })).status).toBe(403);
+    expect((await request(app).delete(`/api/v2/posts/${_id}`).set(auth('ke-khac'))).status).toBe(403);
+    expect((await PostModel.findById(_id).lean())?.caption).toBe('Trước khi sửa');
+  });
+  it('tác giả sửa chú thích rồi xoá, realtime phát updated và deleted', async () => {
+    const { _id } = await create();
+    const edited = await request(app).patch(`/api/v2/posts/${_id}`).set(auth('chu-bai')).send({ caption: 'Sau khi sửa' });
+    expect(edited.status).toBe(200);
+    expect(edited.body.caption).toBe('Sau khi sửa');
+    expect((await request(app).delete(`/api/v2/posts/${_id}`).set(auth('chu-bai'))).status).toBe(204);
+    expect(await PostModel.findById(_id)).toBeNull();
+    for (let i = 0; i < 50 && !events.some((e) => e.event === 'deleted'); i++) await new Promise((r) => setTimeout(r, 100));
+    expect(events.find((e) => e.event === 'deleted')?.data).toEqual({ _id });
+    expect(events.some((e) => e.event === 'updated' && e.channel === 'posts')).toBe(true);
+  });
+  it('không cho sửa mediaUrl hay tác giả → 400', async () => {
+    const { _id } = await create();
+    expect((await request(app).patch(`/api/v2/posts/${_id}`).set(auth('chu-bai')).send({ caption: 'Ok nhé', authorUid: 'x' })).status).toBe(400);
+  });
+  it('bài không tồn tại → 404', async () =>
+    expect((await request(app).delete('/api/v2/posts/65f0000000000000000000ff').set(auth())).status).toBe(404));
+});
+
 describe('Kiến nghị: $inc nguyên tử', () => {
   it('50 người ký cùng lúc → đếm đúng 50', async () => {
     const before = (await PetitionModel.findById('kien-nghi-mau').lean())?.count ?? 0;
