@@ -8,10 +8,11 @@
 - [x] Kho bài chưa gửi trong IndexedDB: `lib/offlineQueue.ts`
 - [x] Tự gửi lại khi có sự kiện `online` hoặc khi mở trang, nút Gửi lại / Bỏ bài: `hooks/useOfflineQueue.ts`
 - [x] Gửi lại không trùng nhờ `clientRequestId` (server đã có từ trước)
-- [ ] Chụp MongoDB Atlas cho thấy đúng 1 bản ghi (cần tài khoản của bạn)
+- [x] MongoDB (local) có đúng 1 bản ghi cho bài gửi lại
+- [ ] Lặp lại ảnh 4 trên MongoDB Atlas nếu giảng viên yêu cầu đúng Atlas
 
 ## Ảnh
-Chụp bằng Playwright trên app thật. API, Cloudinary và đăng nhập Google được **giả lập**, nên ảnh chưa chứng minh chạy với dịch vụ thật.
+Chụp trên app thật: đăng nhập Google, Cloudinary thật, MongoDB 8 chạy trong Docker trên máy (không phải Atlas). Mất mạng được giả lập bằng chế độ Offline của Chrome.
 
 **1. Mất mạng: bài có nhãn Pending Sync**
 
@@ -21,16 +22,20 @@ Chụp bằng Playwright trên app thật. API, Cloudinary và đăng nhập Goo
 
 ![IndexedDB](screenshots/02-indexeddb.png)
 
-**3. Có mạng lại: nhãn mất, còn đúng 1 bài**
+**3. Có mạng lại, bài tự gửi: nhãn mất** (chụp sau khi mở lại trang, dữ liệu đọc từ server)
 
 ![Đã gửi lại](screenshots/03-da-gui-lai.png)
+
+**4. MongoDB: đúng 1 bản ghi, `clientRequestId` trùng với ảnh 2**
+
+![MongoDB](screenshots/04-mongodb.png)
 
 ## Kiểm tra
 ```
 npm install
 npm run typecheck && npm run lint && npm run test && npx playwright test
 ```
-Cổng 4173/4174 đang bận thì đặt `E2E_PORT`, `E2E_AUTH_PORT`. Đặt `SHOTS=1` để chụp lại ảnh 1 và 3.
+Cổng 4173/4174 đang bận thì đặt `E2E_PORT`, `E2E_AUTH_PORT`. Đặt `SHOTS=1` để chụp ảnh từ môi trường giả lập (`screenshots/mock-*.png`).
 
 Test offline dùng `apps/web/vite.e2e.config.ts` để thay Firebase bằng người dùng giả; bản build thật không chứa nó.
 
