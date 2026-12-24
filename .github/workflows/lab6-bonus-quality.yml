@@ -26,8 +26,9 @@ jobs:
       - run: npm ci
       - run: npm run typecheck
       - run: npm run lint
-      - run: npm run test
+      # The audit tests in Bonus 3 and 4 launch Chromium, so it is installed before Vitest.
       - run: npx playwright install --with-deps chromium
+      - run: npm run test
       - run: npx playwright test
         env: { CI: 'true' }
 
