@@ -100,4 +100,12 @@ Ba mục dưới là lỗi thật gặp khi dựng dự án này cùng Claude. H
 - **Nguyên nhân:** chỉ đặt quality gate ở job review có quyền đăng comment, bỏ sót các lượt audit không có job này.
 - **Sửa:** audit CLI tự trả 1 sau khi lưu đầy đủ findings khi browser regression. Workflow xác nhận schema findings, giữ artifact và vẫn chạy review cùng repo khi audit báo regression; lỗi setup không có findings hợp lệ thì không đăng comment.
 - **Kiểm chứng:** hai test CLI chạy MCP HTTP và Chromium thật: trang thiếu label trả 1 nhưng giữ findings, preview không kết nối được trả 1 và không tạo findings; typecheck/lint và pipeline được chạy lại.
-- **Commit:** `fix(lab6-bonus-3): fail browser audit regressions and preserve review evidence` (hash được ghi ở commit kế tiếp).
+- **Commit:** `736a7dc`.
+
+## 14. Gemini hết lượt vẫn bị xem là review hoàn thành (24/12/2026)
+- **Prompt:** rà soát Bonus 3 song song khi hoàn thiện Bonus 4, giữ check CI đúng với kết quả thực tế.
+- **Output sai:** `return 'Dừng: Gemini gọi công cụ quá nhiều lượt.'` trả chuỗi bình thường; vòng `round < MAX_ROUNDS` bỏ qua câu trả lời nhận được sau lượt gọi công cụ cuối; `turn.output_text ?? ''` còn cho phép nội dung review rỗng.
+- **Nguyên nhân:** chưa phân biệt câu trả lời hoàn chỉnh với trạng thái dừng do hết ngân sách hoặc thiếu output.
+- **Sửa:** kiểm tra câu trả lời sau đủ năm lượt công cụ, chỉ trả review có nội dung. Nếu vẫn yêu cầu gọi công cụ hoặc không có review text thì ném GeminiReviewError để prReview đặt check lỗi.
+- **Kiểm chứng:** test Interactions giả lập xác nhận câu trả lời sau lượt năm được nhận, lượt công cụ thứ sáu không chạy, output thiếu/rỗng/chỉ khoảng trắng đều bị từ chối. Không tuyên bố Gemini thật đã chạy khi chưa có key.
+- **Commit:** `fix(lab6-bonus-3): reject incomplete Gemini reviews at the tool budget boundary` (hash được ghi ở bản tổng kết tiếp theo).
