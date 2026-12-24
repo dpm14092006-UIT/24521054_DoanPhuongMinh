@@ -8,7 +8,7 @@ export default defineConfig({
   testDir: '.',
   testMatch: ['tests/e2e/**/*.spec.ts', 'e2e/**/*.spec.ts'],
   timeout: 120000,
-  workers: 2,
+  workers: 1,
   projects: [
     { name: 'chromium', testIgnore: ['**/offline.spec.ts', '**/bonus4-flow.spec.ts'], use: { ...chrome, baseURL: `http://localhost:${port}` } },
     { name: 'offline', testMatch: ['**/offline.spec.ts', '**/bonus4-flow.spec.ts'], use: { ...chrome, baseURL: `http://localhost:${authPort}` } },

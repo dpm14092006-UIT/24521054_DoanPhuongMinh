@@ -93,3 +93,61 @@ Ba mục dưới là lỗi thật gặp khi dựng dự án này cùng Claude. H
 - **Nguyên nhân:** dùng tree bị chậm cập nhật làm bằng chứng thị giác.
 - **Sửa:** không dùng screenshot trống; chụp nguyên văn kết quả docker ps thật và các truy vấn database thật trong trình duyệt. Mọi ảnh được mở kiểm tra, không ghép/chèn chữ.
 - **Commit:** script tạo bằng chứng ở bước 6; chỉ ảnh local bị gitignore.
+
+## Bonus 4 — lỗi thực gặp ngày 24/12/2026
+
+### B4-01. ZIP chưa tương thích TypeScript strict/noUncheckedIndexedAccess
+- **Prompt:** nhập ZIP Bonus 4 lên nền Bonus 3, hoàn thiện đúng slide 39.
+- **Output sai:** `channel(r)` từ array destructuring, `const [hi,lo] = [...].sort(...)`, test `pieces[0].length`, Response nhận `Uint8Array<ArrayBufferLike>`.
+- **Nguyên nhân:** gói ZIP được kiểm tra ở cấu hình rút gọn, chưa dùng strict của course repository.
+- **Sửa:** parse RGB thành 3 biến có kiểu number, kiểm hex hợp lệ; dùng Math.min/Math.max; non-null assertion chỉ tại dữ liệu test đã bảo đảm; copy Uint8Array khi tạo Response. Typecheck sạch.
+- **Commit:** `ad385fc` (frontend) và `d756aa1` (API/test).
+
+### B4-02. Staging sai cwd
+- **Prompt:** commit từng bước.
+- **Output sai:** `git add lab6/bonus/bonus4/...` khi cwd đã ở bonus4, Git báo pathspec không tồn tại.
+- **Nguyên nhân:** quên điều chỉnh đường dẫn theo cwd.
+- **Sửa:** stage từ repo root, chỉ chọn file Bonus 4; không amend/rewrite commit cũ.
+- **Commit:** `c485f67` (thư viện).
+
+### B4-03. Test kế thừa vô tình gọi Cloudinary thật sau khi thêm verifier
+- **Prompt:** thêm server-side magic-byte enforcement.
+- **Output sai:** test race cũ mong 200 nhưng nhận 400 khi verifier truy cập URL test trên Cloudinary.
+- **Nguyên nhân:** test unit cũ chưa khai báo ranh giới network mới.
+- **Sửa:** mock verifier chỉ trong suite unit kế thừa; thêm suite route `bonus4-posts.test.ts` dùng verifier thật + fetch fixture để chứng minh PNG 201, executable 415, URL ngoài kho 400 và retry không fetch lại.
+- **Commit:** `d756aa1`; test bổ sung ở bước 4.
+
+### B4-04. INP hiển thị 0 dù chưa có Event Timing sample
+- **Prompt:** chụp cả hai chế độ dưới CPU 4x, không bịa số đo.
+- **Output sai từ ZIP:** `worstMs=0` và UI hiển thị `0 ms` ngay cả khi không có event vượt ngưỡng quan sát 16ms.
+- **Nguyên nhân:** nhầm thiếu mẫu với độ trễ chính xác bằng 0.
+- **Sửa:** đếm sample, hiển thị `<16 ms (không có mẫu vượt ngưỡng)`; test dùng 16ms như cận trên, không báo là số đo chính xác. Đếm render sau commit bằng useEffect và hủy naive generator khi unmount.
+- **Commit:** `ad385fc`.
+
+### B4-05. Chạy Chromium quá nhiều worker khi các package khác đang kiểm tra
+- **Prompt:** làm song song và chạy đủ verification.
+- **Output sai:** Playwright dùng 5 worker trong khi các browser suite khác đang chạy, worker OOM và browser ERR_INSUFFICIENT_RESOURCES/Target crashed; đó không phải lỗi a11y của trang.
+- **Nguyên nhân:** không điều phối tài nguyên máy trước benchmark.
+- **Sửa:** dừng lượt lỗi, đặt workers=1 cho lượt cuối, đợi các suite khác kết thúc rồi chạy độc quyền Bonus 4/CPU4x. Không dùng ảnh hoặc số đo từ lượt lỗi.
+- **Commit:** `ad385fc`.
+
+### B4-06. Race giữa hủy stream và read() khi timeout tải ảnh
+- **Prompt:** kiểm chứng verifier có timeout trên cả response body.
+- **Output sai:** abort gọi reader.cancel khiến read() trả done trước Promise.reject, hàm soi bytes rỗng và trả 415 thay vì lỗi tải ảnh 400.
+- **Nguyên nhân:** chỉ race read với abort promise, chưa kiểm signal sau khi read giải quyết.
+- **Sửa:** signal.throwIfAborted ngay sau await read; test body treo timeout20ms phải trả400 và cancel đúng1lần. Thêm test ngắt body sau12byte khi server bỏ quaRange.
+- **Commit:** `18200f0`.
+
+### B4-07. Kế thừa lỗi offline đổi tài khoản và audit MCP
+- **Prompt:** Bonus 4 cộng dồn trên Bonus 1–3.
+- **Output sai kế thừa:** bản nháp A có thể dùng token B sau authswitch; audit CLI giữ exit0 khi có vi phạm; vòng Gemini có thể kết thúc thành công dù không có review hợp lệ.
+- **Nguyên nhân:** các lỗi đã được tìm thấy khi rà soát song song nền Bonus 1–3.
+- **Sửa:** áp patch owner-bound API/queue từ Bonus 3, thêm4unit và1browser regression (PNG fixture hợp lệ); áp auditCLI/Gemini fixes từ `736a7dc`/`e3ed026`, thêm các regression tests tương ứng.
+- **Commit:** `cceb086` (owner-bound drafts), `bb0861f` (MCP/Gemini).
+
+### B4-08. Benchmark ZIP quá nặng cho lượt CPU4x có thời hạn
+- **Prompt:** chạy thực cả hai chế độ và chụp số đo, không bịa kết quả.
+- **Output sai:** workload3000token với mỗi từ mộtDOMspan trong chế độ naive vẫn chưa xong sau60giây; 18testkhác qua nhưng INPtesttimeout.
+- **Nguyên nhân:** benchmark adversarial quá lớn so với tài nguyên và timeout, chưa phân biệt render chữ với cập nhật thống kêclick.
+- **Sửa:** cảhai mode cùng1000token; memoize HeavyText để clickcounter không tạo lại toàn bộDOMchữ; giữCPU4x và tiêu chíbatched<=200ms, rendersít hơnnaive. Không dùng số đo từ lượt3000token bịtimeout.
+- **Commit:** `551f374`; đo CPU4x thành công: naive48ms/1000commit, batched32ms/678commit.

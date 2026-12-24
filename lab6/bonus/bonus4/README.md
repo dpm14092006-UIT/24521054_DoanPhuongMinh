@@ -1,60 +1,67 @@
-# Lab 6 — Bonus 3: Streamable HTTP MCP PR Reviewer
+# Lab 6 — Bonus 4: Security, Magic-Byte Sniffing & INP Hardening
 
-Triển khai slide 38, dùng dự án Bonus 2 làm nền và chép các file mới từ `lab6-bonus3.zip` vào thư mục bonus3 riêng. Bonus 1/2 giữ nguyên thư mục của chúng.
+Triển khai slide 39, cộng dồn trên nền Bonus 3 trong thư mục riêng `lab6/bonus/bonus4`. Gói `lab6-bonus4.zip` được nhập dưới dạng source. Các ảnh `bang-chung` trong ZIP là mẫu render log từ môi trường tác giả; không nhập và không dùng làm bằng chứng chạy trên máy này.
 
-## Đối chiếu slide 38
+## Đối chiếu slide 39
 
-| Yêu cầu | Triển khai | Đã kiểm chứng |
+| Yêu cầu | Triển khai | Kiểm chứng |
 |---|---|---|
-| Stateless POST /mcp; Origin sai/thiếu trả 403 | `packages/mcp-audit-server/src/http.ts` | HTTP thật + test |
-| MCP-Protocol-Version, Mcp-Method và JSON-RPC khớp nhau | MCP SDK v2, `legacy: reject` | Header thiếu/sai/mismatch trả 400 |
-| Chỉ Streamable HTTP, không SSE legacy/session | `httpClient.ts` pin 2026-07-28 | Hai client độc lập; GET /mcp 405, /sse 404 |
-| Preview container, Playwright a11y, LCP/INP và trace | `Dockerfile.preview`, `runAudit.ts`, tools | Container nginx không đặc quyền, Chromium thật |
-| Gemini qua @google/genai Interactions API và tên tool snake_case | `gemini.ts` | Mock Interactions qua MCP HTTP thật; chưa có key gọi Gemini thật |
-| Review Markdown trên PR | `prReview.ts`, workflow ở repo root | Đã chạy bảng sạch/lỗi local; chưa có PR chạy Actions |
-| Fork không nhận secrets; code PR không chạy trong job giữ secrets | job audit/review tách biệt; review checkout code base | Đã rà cấu hình; cần chạy GitHub để có bằng chứng CI |
-| Bot chỉ có công cụ đọc, không merge | HTTP chỉ đăng ký scan/WCAG/vitals; job không có contents:write | tools/list và từ chối propose_a11y_patch |
-| Bắt buộc người duyệt trước khi merge | Yêu cầu branch protection main: 1 approval + checks audit/review | Chưa bật được qua tài khoản GitHub hiện tại |
+| Kiểm magic bytes, không chỉ tin MIME hoặc đuôi file | Browser `sniffFile`, server `verifyUploadedImage`, avatar kiểm buffer | JPEG/PNG/WebP hợp lệ; executable, SVG/HTML, URL ngoài kho bị từ chối |
+| Kiểm lại direct upload trước khi ghi MongoDB | `POST /api/v2/posts` kiểm kho ảnh và UID rồi đọc tối đa 12 byte | Route thật nhận PNG 201, giả mạo 415, URL ngoài 400; retry trả bài cũ 200 và không fetch lại |
+| CSP, HSTS preload, nosniff, CORS allowlist | API Helmet và `WEB_ORIGINS`; web `security-headers.ts` qua Vite preview | Unit tests và curl kiểm header, origin lạ, preflight |
+| Token streaming tránh micro-setState | `createFrameBatcher`, `useTokenStream`, rAF và startTransition | 500 token trong một khung hình chỉ một update; giải mã UTF-8 qua ranh giới gói; hủy bằng AbortController |
+| INP khi có stream dồn dập | `?inp-lab`, hai chế độ cùng 1.000 token, CPU 4× | Event Timing và số lần cập nhật thật; không bịa số 0 khi chưa có mẫu từ 16 ms |
+| Vùng bấm 44×44, tương phản, focus, bàn phím, dark mode | `styles/a11y.css` | 19 cặp màu: chữ ≥4,5:1, UI/focus ≥3:1; axe sáng/tối, kích thước, Tab |
 
-## Chạy local
+## Cài đặt và chạy kiểm tra
 
 ```powershell
 npm ci
 npm run typecheck
 npm run lint
 npm run test
+npx playwright install chromium
 npx playwright test
 ```
 
-Mỗi lệnh phải thành công trước khi nộp. Playwright kiểm tra cả giao diện kế thừa Bonus 2. `E2E_PORT` và `E2E_AUTH_PORT` dùng khi cổng mặc định đang bận; phải tắt Vite preview đang chạy trước vì Vite 8 có khóa một preview cho mỗi project.
+Playwright dùng cổng 4573 cho production preview và 4574 cho bản test thay Firebase bằng identity giả. Mặc định một worker để INP không tranh tài nguyên với các browser test khác. Cả `e2e/` từ ZIP và `tests/e2e/` kế thừa đều được đưa vào discovery. Khi đo hoặc chụp benchmark, không chạy browser suite khác cùng lúc.
 
-Audit preview:
+Kết quả package ngày 24/12/2026: **typecheck/lint sạch, 125 Vitest, 19 Playwright**. Các test gồm 19 API security, 5 POST route/AI auth, 27 web unit và các phần kế thừa có regression tests. Fetch Cloudinary và identity Firebase trong unit tests được kiểm soát; chúng không phải bằng chứng dịch vụ cloud thật.
 
-```powershell
-docker build -f Dockerfile.preview -t lab6-bonus3-preview .
-docker run -d --name lab6-bonus3-preview --cap-drop=ALL --security-opt=no-new-privileges -p 127.0.0.1:4473:8080 lab6-bonus3-preview
-npm run audit -w packages/mcp-audit-server -- http://127.0.0.1:4473
-npm run review -w packages/mcp-audit-server
+## Chạy với cấu hình thật
+
+Tạo `.env` từ `.env.example` trong `apps/api` và `apps/web`, điền trên máy và không commit. API mặc định cổng 4000; Vite dev cổng 5173. API vẫn đọc `WEB_ORIGIN` cũ khi chưa có `WEB_ORIGINS`.
+
+```env
+WEB_ORIGINS=http://localhost:5173,http://localhost:4573,http://localhost:4574
+GEMINI_API_KEY=
+GEMINI_MODEL=gemini-flash-latest
 ```
 
-`http` và `audit` dùng cổng MCP 8787 nên chạy lần lượt. Không có GEMINI_API_KEY: local vẫn xuất bảng nhưng ghi rõ chưa có nhận xét Gemini. CI đặt GEMINI_REQUIRED=1, thiếu key hoặc Gemini lỗi thì review check thất bại. Thiếu LCP/INP cũng làm check thất bại, không tự chuyển thành số 0.
+Không có Gemini key: API trả `X-AI-Mode: demo`; chữ bắt đầu bằng `[Bản demo, chưa có GEMINI_API_KEY]`, UI có nhãn demo. Đây là HTTP stream thật từ generator demo, không phải kết quả gọi Gemini thật. Không có tài khoản cloud thì chưa thể chứng minh Google login, Cloudinary upload, Pusher realtime hay Sentry hoạt động dưới CSP với dịch vụ thật.
 
-## Bằng chứng đã thu tại máy
+## Số đo INP đã ghi nhận
 
-- Typecheck/lint sạch; 63 Vitest (14 test HTTP/report/Gemini); 12 Playwright.
-- Lượt audit container chụp ngày 24/12/2026: WCAG 0, LCP 164 ms, INP 48 ms. Số đo là lab measurement từ một tương tác, không phải dữ liệu người dùng thực tế và sẽ thay đổi theo máy/tải.
-- `audit-artifacts/accessibility.yml`, `wcag.json`, `vitals.json`, `performance-trace.json` (Chrome trace) và `playwright-trace.zip`. Dùng `npx playwright show-trace audit-artifacts/playwright-trace.zip` để xem trace Playwright.
-- Screenshot riêng: 01 test HTTP, 02 Origin 403, 03 audit preview thật, 04 bảng sạch, 05 bảng từ chối fake key, 06 a11y snapshot, 07 vitals, 08 preview container. Ảnh 01–07 là trình duyệt mở nguyên văn kết quả/lưu file thật; ảnh 08 là giao diện preview thật. Không ảnh nào có tiêu đề/chú thích thêm hoặc ghép nhiều màn hình.
-- Chạy `npm run evidence` để chụp lại (cần container preview 4473 và các service Bonus 2). Script tạo fake-key fixture tạm rồi xóa trong finally; không commit khóa giả/khóa thật. GITHUB_TOKEN/PR_NUMBER bị loại khỏi môi trường lệnh chụp để không đăng comment khi ghi bằng chứng local.
-- Screenshot và trace nằm ở máy, bị gitignore. Không dùng ảnh local để tuyên bố GitHub Actions hoặc Gemini thật đã chạy.
+Cả hai chế độ cùng 1.000 token, chạy trên Chromium với CPU 4×:
 
-## Workflow ở course repository
+| Lượt | Không gộp | Gộp rAF/startTransition |
+|---|---|---|
+| Chạy riêng benchmark | 48 ms, 1.000 lần cập nhật | 32 ms, 678 lần cập nhật |
+| Chạy toàn bộ suite, một worker | 40 ms, 999 lần cập nhật | 40 ms, 648 lần cập nhật |
 
-GitHub chỉ nhận workflow ở `.github/workflows` của repo root. Hai file thực thi:
+Batching giảm số lần cập nhật ở cả hai lượt. Không khẳng định latency luôn thấp hơn naive trong mọi lần đo. Tiêu chí đã kiểm là batched ≤200 ms và ít lần cập nhật hơn trên cùng workload. Lượt 3.000 token quá thời gian không được dùng làm bằng chứng. `HeavyText` được memoize để thay đổi thống kê click không dựng lại toàn bộ khung chữ.
 
-- `../../../.github/workflows/lab6-bonus3-pr-review.yml`: audit bằng tooling của base branch, build PR trong container; artifact gồm a11y snapshot/trace; job review cùng repo dùng code base, scan code PR như dữ liệu, gọi Gemini rồi đăng bảng. Fork chỉ chạy audit, không nhận secrets.
-- `../../../.github/workflows/lab6-bonus-quality.yml`: typecheck, lint, Vitest, Playwright cho cả 3 bonus và test database thật cho Bonus 1/2.
+## Ý nghĩa và giới hạn kiểm chứng
 
-Để nghiệm thu GitHub: code trusted phải có ở main, repository secret GEMINI_API_KEY phải tồn tại; mở PR sạch và PR cố tình lỗi, chụp run/check/comment thật. Không merge PR lỗi. Đặt rule main yêu cầu 1 approval và checks `audit`, `review`; bot không tự bật auto-merge hay tự duyệt PR. Repo phải hỗ trợ branch protection. Chưa có bằng chứng remote thì các mục đó vẫn chưa hoàn thành.
+- Ảnh đi trực tiếp từ browser lên Cloudinary. Browser chỉ báo lỗi sớm; server kiểm 12 byte sau khi ảnh nằm ở URL Cloudinary và trước khi ghi bài. File bị từ chối vẫn có thể chiếm kho. Magic bytes không chứng minh toàn bộ file giải mã được và không thay thế decode/re-encode hay kiểm malware.
+- Verifier chỉ nhận đúng HTTPS origin `res.cloudinary.com`, đường dẫn `image/upload`, không credentials trong URL và không redirect. Nó hủy body sau 12 byte và có timeout cho cả fetch lẫn response body. Route kiểm thêm namespace và ownership. Retry có `clientRequestId` đã lưu trả bài cũ trước khi đọc ảnh lại.
+- HSTS chỉ được browser áp dụng trên HTTPS. Header `preload` thể hiện cấu hình yêu cầu, không chứng minh domain đã được đăng ký vào preload list. Lượt local HTTP chỉ chứng minh header hiện diện.
+- Event Timing trong phòng thử là độ trễ của button interaction tại máy. Nếu không có event vượt ngưỡng quan sát 16 ms, UI hiện cận trên `<16 ms`, không phải số 0 chính xác. Đây không phải số liệu field INP của toàn bộ người dùng.
+- Axe, kích thước target và focus tests kiểm các view được chạy; chúng không phải chứng nhận pháp lý EAA cho toàn bộ sản phẩm. Mức 44×44 trong bài là yêu cầu cụ thể của slide 39.
+- Screenshot mới nằm trong `screenshots/`, mỗi file một màn hình, không ghép/chèn chữ và bị gitignore. Script chụp ảnh và integration do phiên chính bổ sung được ghi nhận riêng sau khi chạy.
 
-Tài liệu protocol đã đối chiếu: https://ts.sdk.modelcontextprotocol.io/v2/migration/support-2026-07-28 và https://modelcontextprotocol.io/specification/2026-07-28/basic/transports/streamable-http .
+## Các bản sửa kế thừa
+
+Offline draft được ràng buộc với owner xuyên suốt xin chữ ký, upload và post; đổi tài khoản không dùng token người mới để phát bài người cũ. MCP HTTP chỉ có công cụ đọc. Audit CLI thất bại khi có WCAG violation, thiếu LCP/INP hoặc vượt ngưỡng. Gemini báo lỗi khi hết budget mà không có review hợp lệ. Ngữ cảnh lỗi và hash commit sửa nằm trong `AI_FAILURE_AUDIT.md`.
+
+Nguồn đã đối chiếu: [Helmet HSTS](https://github.com/helmetjs/helmet/blob/main/middlewares/strict-transport-security/README.md), [PerformanceObserver/Event Timing](https://developer.mozilla.org/en-US/docs/Web/API/PerformanceObserver/observe), [WCAG 2.2](https://www.w3.org/TR/WCAG22/).
