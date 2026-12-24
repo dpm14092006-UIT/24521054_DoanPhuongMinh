@@ -93,3 +93,11 @@ Ba mục dưới là lỗi thật gặp khi dựng dự án này cùng Claude. H
 - **Nguyên nhân:** dùng tree bị chậm cập nhật làm bằng chứng thị giác.
 - **Sửa:** không dùng screenshot trống; chụp nguyên văn kết quả docker ps thật và các truy vấn database thật trong trình duyệt. Mọi ảnh được mở kiểm tra, không ghép/chèn chữ.
 - **Commit:** script tạo bằng chứng ở bước 6; chỉ ảnh local bị gitignore.
+
+## 13. Audit của fork/manual không chặn regression (24/12/2026)
+- **Prompt:** rà soát tiếp Bonus 1–3 trong khi triển khai Bonus 4, bám slide 38 và commit từng bước.
+- **Output sai:** `runAudit.ts` ghi `findings.json` rồi thoát 0 ngay cả khi WCAG có lỗi hoặc LCP/INP thiếu/vượt ngưỡng; job review giữ secret lại bị bỏ qua với fork và workflow_dispatch.
+- **Nguyên nhân:** chỉ đặt quality gate ở job review có quyền đăng comment, bỏ sót các lượt audit không có job này.
+- **Sửa:** audit CLI tự trả 1 sau khi lưu đầy đủ findings khi browser regression. Workflow xác nhận schema findings, giữ artifact và vẫn chạy review cùng repo khi audit báo regression; lỗi setup không có findings hợp lệ thì không đăng comment.
+- **Kiểm chứng:** hai test CLI chạy MCP HTTP và Chromium thật: trang thiếu label trả 1 nhưng giữ findings, preview không kết nối được trả 1 và không tạo findings; typecheck/lint và pipeline được chạy lại.
+- **Commit:** `fix(lab6-bonus-3): fail browser audit regressions and preserve review evidence` (hash được ghi ở commit kế tiếp).

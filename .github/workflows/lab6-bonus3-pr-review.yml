@@ -17,6 +17,8 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 15
     permissions: { contents: read }
+    outputs:
+      findings_ready: ${{ steps.findings.outputs.ready }}
     steps:
       - uses: actions/checkout@v4
         with:
@@ -44,21 +46,41 @@ jobs:
           docker run -d --name bonus3-preview --cap-drop=ALL --security-opt=no-new-privileges -p 127.0.0.1:4173:8080 bonus3-preview
           curl --retry 30 --retry-connrefused --retry-delay 1 -sf http://localhost:4173 > /dev/null
       - name: Trusted Playwright WCAG and Web Vitals audit
+        id: browser_audit
+        continue-on-error: true
         run: npm run audit -w packages/mcp-audit-server
         working-directory: trusted/lab6/bonus/bonus3
         env:
           FINDINGS_FILE: ${{ github.workspace }}/findings/findings.json
           AUDIT_ARTIFACT_DIR: ${{ github.workspace }}/findings/audit-artifacts
+      - name: Confirm a complete findings report exists
+        id: findings
+        if: always() && steps.browser_audit.outcome != 'skipped'
+        working-directory: trusted/lab6/bonus/bonus3
+        env:
+          FINDINGS_FILE: ${{ github.workspace }}/findings/findings.json
+        run: |
+          if test -s "$FINDINGS_FILE"; then
+            if node --import tsx --input-type=module -e 'import { readFileSync } from "node:fs"; import { BrowserFindings } from "./packages/mcp-audit-server/src/report.ts"; BrowserFindings.parse(JSON.parse(readFileSync(process.env.FINDINGS_FILE, "utf8")));'; then
+              echo "ready=true" >> "$GITHUB_OUTPUT"
+            fi
+          fi
       - uses: actions/upload-artifact@v4
-        if: always()
+        if: always() && steps.findings.outputs.ready == 'true'
         with:
           name: bonus3-findings
           path: findings/
           retention-days: 7
+      - name: Enforce browser quality gate
+        if: always()
+        env:
+          AUDIT_OUTCOME: ${{ steps.browser_audit.outcome }}
+          FINDINGS_READY: ${{ steps.findings.outputs.ready }}
+        run: test "$AUDIT_OUTCOME" = success && test "$FINDINGS_READY" = true
 
   review:
     needs: audit
-    if: github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository
+    if: always() && !cancelled() && needs.audit.outputs.findings_ready == 'true' && github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository
     runs-on: ubuntu-latest
     timeout-minutes: 10
     permissions: { contents: read, pull-requests: write }
