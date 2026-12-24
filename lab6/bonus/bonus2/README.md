@@ -66,6 +66,6 @@ Chỉ initiate replica set lần đầu. Bộ test dùng cổng riêng, database
 
 ## Ảnh minh chứng local
 
-Các file riêng trong `screenshots/`: 01 kết quả sáu test database thật; 02 quan hệ users/roles; 03 moderation log; 04 PostgreSQL từ chối sửa nhật ký; 05 MongoDB 8 không có document trùng; 06 quota Redis và TTL; 07 danh sách container. Ảnh log là ảnh trình duyệt mở nguyên văn stdout/stderr, không ghép ảnh và không chèn chữ. Các ảnh này không được commit/push. Bộ test có mô phỏng Firebase/Pusher như bảng mô tả, không phải bằng chứng dịch vụ cloud thật.
+Các file riêng trong `screenshots/`: 01 kết quả sáu test database thật; 02 quan hệ users/roles; 03 moderation log; 04 PostgreSQL từ chối sửa nhật ký; 05 MongoDB 8 không có document trùng; 06 quota Redis và TTL; 07 danh sách container. Các ảnh 01–07 chụp cửa sổ terminal thật đang chạy lệnh, mỗi ảnh một cửa sổ, không ghép ảnh và không chèn chữ. Các ảnh này không được commit/push. Bộ test có mô phỏng Firebase/Pusher như bảng mô tả, không phải bằng chứng dịch vụ cloud thật.
 
 Ảnh chạy với dịch vụ thật: 08 nhãn đã xác minh; 09 bảng trên Neon; 10 SELECT nhật ký; 11 UPDATE bị từ chối; 12 và 13 hai cửa sổ (chụp riêng); 14 lỗi 429; 15 tab Network 403; 16 nội dung trả về của 403; 17 tab Network 201.
