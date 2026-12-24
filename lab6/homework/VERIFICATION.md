@@ -39,3 +39,12 @@ Live MongoDB Atlas, Firebase, Pusher, Cloudinary, Gemini, Sentry and deployment 
 
 `npm test` in `homework-1/server` intermittently ends with "Worker exited unexpectedly with exit code 3221226505" on Windows.
 It still happens with `--pool=threads`, `--no-isolate` and `--no-file-parallelism`, so no config change was made.
+
+## MongoDB check on a real server (2026-12-24)
+
+A throwaway MongoDB 7.0.24 single-node replica set on `127.0.0.1` (not Atlas). All 8 checks passed:
+
+- Homework 1: the `{ createdAt: -1 }` index and the story TTL index exist, `POST /posts` stores a document, a repeated
+  verify adds the user once, and `GET /posts` reads the post back. Auth and Cloudinary were stand-ins.
+- Homework 3: 40 seeded matches with no duplicate on a repeated key, streak 4 computed from the database, and a write
+  made outside the API reached the change stream, triggered a republish and reset the streak to 0.

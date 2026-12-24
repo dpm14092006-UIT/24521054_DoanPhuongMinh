@@ -121,6 +121,8 @@ Commit: `7710b1c`
 - Playwright ran locally against a Chromium 158 build from npm (`PW_CHROMIUM_PATH`), because the Playwright browser CDN was blocked;
   CI uses `npx playwright install --with-deps chromium`.
 
+Update 2026-12-24: the Mongo adapter and Change Streams were later checked against a local MongoDB 7.0.24 replica set (see ../VERIFICATION.md). Atlas itself is still untested.
+
 ## HW3-11 — Concurrent summary reads during a match change
 
 Commit: `c557f7f`
