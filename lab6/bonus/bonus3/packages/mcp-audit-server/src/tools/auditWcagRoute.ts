@@ -24,7 +24,7 @@ export function parseAriaSnapshot(snapshot: string): Violation[] {
   return out;
 }
 
-const LocalUrl = z.url().refine((u) => ['localhost', '127.0.0.1'].includes(new URL(u).hostname), 'Chỉ audit trang chạy trên máy bạn (localhost)');
+export const LocalUrl = z.url().refine((u) => ['localhost', '127.0.0.1'].includes(new URL(u).hostname), 'Chỉ audit trang chạy trên máy bạn (localhost)');
 
 export function registerWcagTool(server: McpServer) {
   server.registerTool(

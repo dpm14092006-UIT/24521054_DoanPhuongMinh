@@ -5,7 +5,7 @@ import path from 'node:path';
 import { promisify } from 'node:util';
 import ts from 'typescript';
 import { z } from 'zod';
-import { listFiles, resolveInside, toolError } from '../shared';
+import { PROJECT_ROOT, listFiles, resolveInside, toolError } from '../shared';
 
 const PATTERNS: [string, RegExp][] = [
   ['Google/Gemini API key', /AIza[0-9A-Za-z_-]{35}/],
@@ -70,10 +70,10 @@ export function registerScanTool(server: McpServer) {
           if (/^\.env(\.|$)/.test(name) && name !== '.env.example') {
             // git check-ignore trả mã lỗi khi file KHÔNG bị ignore
             const ignored = await promisify(execFile)('git', ['check-ignore', '-q', file], { cwd: root }).then(() => true, () => false);
-            if (!ignored) findings.push({ file, line: 1, kind: '.env chưa được gitignore', preview: name });
+            if (!ignored) findings.push({ file: path.relative(PROJECT_ROOT, file), line: 1, kind: '.env chưa được gitignore', preview: name });
             continue;
           }
-          findings.push(...scanText(file, await readFile(file, 'utf8')));
+          findings.push(...scanText(path.relative(PROJECT_ROOT, file), await readFile(file, 'utf8')));
         }
         const result = { count: findings.length, findings };
         return {

@@ -7,3 +7,7 @@ dist-e2e/
 playwright-report/
 test-results/
 generated/
+
+findings.json
+review.md
+audit-artifacts/
