@@ -36,9 +36,5 @@ export function useSocialFeed() {
   }, []);
 
   const upsert = useCallback((post: FeedPost) => setPosts((prev) => mergePost(prev, post)), []);
-  const rollback = useCallback(
-    (clientRequestId: string) => setPosts((prev) => prev.filter((p) => !(p.pending && p.clientRequestId === clientRequestId))),
-    [],
-  );
-  return { posts, error, upsert, rollback };
+  return { posts, error, upsert };
 }

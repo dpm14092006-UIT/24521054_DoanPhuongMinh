@@ -1,12 +1,14 @@
 import * as Sentry from '@sentry/react';
 import { type User, onAuthStateChanged } from 'firebase/auth';
-import { useEffect, useState } from 'react';
+import { useEffect, useOptimistic, useState } from 'react';
 import { EvidencePostCard } from './components/EvidencePostCard';
 import { EvidenceUploadForm } from './components/EvidenceUploadForm';
 import { type StoryProps, StoriesStrip } from './components/StoriesStrip';
 import { StreakTracker } from './components/StreakTracker';
+import { useOfflineQueue } from './hooks/useOfflineQueue';
 import { useSocialFeed } from './hooks/useSocialFeed';
 import { auth, login, logout } from './lib/firebase';
+import { addOptimisticPost } from './types/post';
 
 // Nội dung mẫu: thay bằng thông tin bạn đã kiểm chứng.
 const INCIDENTS: StoryProps[] = [
@@ -18,7 +20,11 @@ const INCIDENTS: StoryProps[] = [
 export default function App() {
   const [user, setUser] = useState<User | null>(null);
   const [authError, setAuthError] = useState('');
-  const { posts, error, upsert, rollback } = useSocialFeed();
+  const { posts, error, upsert } = useSocialFeed();
+  const [shownPosts, addOptimistic] = useOptimistic(posts, addOptimisticPost);
+  const queue = useOfflineQueue(user, upsert);
+  const queuedIds = new Set(queue.queued.map((p) => p.clientRequestId));
+  const feedPosts = shownPosts.filter((p) => !queuedIds.has(p.clientRequestId));
 
   // Mảng [] = chỉ đăng ký một lần, không đăng ký lại mỗi lần gõ phím
   useEffect(() => (auth ? onAuthStateChanged(auth, setUser) : undefined), []);
@@ -41,12 +47,20 @@ export default function App() {
       <main>
         {authError && <p role="alert" className="error">{authError}</p>}
         <StoriesStrip heading="Diễn biến sự việc" stories={INCIDENTS} />
-        <EvidenceUploadForm user={user} upsert={upsert} rollback={rollback} />
+        <EvidenceUploadForm user={user} addOptimistic={addOptimistic} upsert={upsert} enqueue={queue.enqueue} />
         <section aria-label="Bảng tin">
           <h2>Bảng tin</h2>
           {error && <p role="alert" className="error">{error}</p>}
-          {!error && posts.length === 0 && <p>Chưa có bài nào.</p>}
-          {posts.map((post) => <EvidencePostCard key={post.clientRequestId} post={post} />)}
+          {!error && feedPosts.length + queue.queued.length === 0 && <p>Chưa có bài nào.</p>}
+          {queue.queued.map((post) => (
+            <EvidencePostCard
+              key={post.clientRequestId}
+              post={post}
+              onRetry={queue.flush}
+              onDiscard={() => queue.discard(post.clientRequestId)}
+            />
+          ))}
+          {feedPosts.map((post) => <EvidencePostCard key={post.clientRequestId} post={post} />)}
         </section>
         <StreakTracker />
       </main>

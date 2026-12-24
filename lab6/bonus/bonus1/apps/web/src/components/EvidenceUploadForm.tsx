@@ -1,21 +1,22 @@
 import type { User } from 'firebase/auth';
-import { type FormEvent, useId, useState } from 'react';
-import { createPost, uploadImage } from '../lib/api';
+import { type FormEvent, startTransition, useId, useState } from 'react';
+import { type Draft, NetworkError, submitDraft } from '../lib/api';
 import { CaptionSchema, type FeedPost, ImageSchema } from '../types/post';
 
 interface Props {
   user: User | null;
+  addOptimistic: (post: FeedPost) => void;
   upsert: (post: FeedPost) => void;
-  rollback: (clientRequestId: string) => void;
+  enqueue: (draft: Draft) => Promise<void>;
 }
 
-export function EvidenceUploadForm({ user, upsert, rollback }: Props) {
+export function EvidenceUploadForm({ user, addOptimistic, upsert, enqueue }: Props) {
   const captionId = useId();
   const fileId = useId();
   const [progress, setProgress] = useState<number | null>(null);
   const [error, setError] = useState('');
 
-  async function handleSubmit(e: FormEvent<HTMLFormElement>) {
+  function handleSubmit(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
     const form = e.currentTarget;
     const data = new FormData(form);
@@ -27,24 +28,34 @@ export function EvidenceUploadForm({ user, upsert, rollback }: Props) {
 
     setError('');
     setProgress(0);
-    const clientRequestId = crypto.randomUUID();
-    const preview = URL.createObjectURL(image.data);
-    // Optimistic update: hiện bài ngay, đánh dấu "đang gửi"
-    upsert({
-      _id: clientRequestId, clientRequestId, authorUid: user.uid, username: user.displayName ?? 'Bạn',
-      caption: caption.data, mediaUrl: preview, createdAt: new Date().toISOString(), pending: true,
+    const draft: Draft = {
+      clientRequestId: crypto.randomUUID(), uid: user.uid, username: user.displayName ?? 'Bạn',
+      caption: caption.data, file: image.data, createdAt: new Date().toISOString(),
+    };
+    const preview = URL.createObjectURL(draft.file);
+    startTransition(async () => {
+      addOptimistic({
+        _id: draft.clientRequestId, clientRequestId: draft.clientRequestId, authorUid: draft.uid, username: draft.username,
+        caption: draft.caption, mediaUrl: preview, createdAt: draft.createdAt, pending: true,
+      });
+      try {
+        const saved = await submitDraft(draft, setProgress);
+        startTransition(() => upsert(saved));
+        form.reset();
+      } catch (err) {
+        if (err instanceof NetworkError) {
+          await enqueue(draft).then(
+            () => form.reset(),
+            () => setError('Mất mạng và không lưu được bài vào máy, hãy thử lại'),
+          );
+        } else {
+          setError(err instanceof Error ? err.message : 'Đăng bài thất bại');
+        }
+      } finally {
+        URL.revokeObjectURL(preview);
+        setProgress(null);
+      }
     });
-    try {
-      const mediaUrl = await uploadImage(image.data, setProgress);
-      upsert(await createPost({ caption: caption.data, mediaUrl, clientRequestId }));
-      form.reset();
-    } catch (err) {
-      rollback(clientRequestId); // hỏng thì gỡ bài tạm xuống
-      setError(err instanceof Error ? err.message : 'Đăng bài thất bại');
-    } finally {
-      URL.revokeObjectURL(preview);
-      setProgress(null);
-    }
   }
 
   return (
