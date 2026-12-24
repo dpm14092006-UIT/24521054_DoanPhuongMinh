@@ -12,7 +12,7 @@ npm run verify          # typecheck + lint + 82 tests + build
 ```
 
 ## Checklist và hình (slide 20, 31)
-MCP server và Chromium chạy thật. Test và hình hiện tại dùng model kịch bản cố định.
+MCP server và Chromium chạy thật. Test tự động và hình 1, 3 dùng model kịch bản cố định; hình 2 là lượt chạy Gemini thật.
 
 - [x] `audit_wcag_route` tìm 7 lỗi WCAG trên trang cố tình làm hỏng
 Hình (chỉ lưu trên máy, không đưa lên GitHub): `screenshots/01-ba-tool-scan-audit.png`
