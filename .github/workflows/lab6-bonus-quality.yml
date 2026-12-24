@@ -11,7 +11,7 @@ jobs:
     timeout-minutes: 20
     strategy:
       fail-fast: false
-      matrix: { bonus: [bonus1, bonus2, bonus3] }
+      matrix: { bonus: [bonus1, bonus2, bonus3, bonus4] }
     defaults:
       run:
         working-directory: lab6/bonus/${{ matrix.bonus }}
@@ -52,5 +52,7 @@ jobs:
       - run: npm run test:integration
       - run: npm ci && npm run test:integration
         working-directory: lab6/bonus/bonus1
+      - run: npm ci && npm run test:integration
+        working-directory: lab6/bonus/bonus4
       - if: always()
         run: docker compose down
