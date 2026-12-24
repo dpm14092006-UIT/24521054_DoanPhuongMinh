@@ -1,4 +1,4 @@
-import { Router } from 'express';
+import { Router, type NextFunction, type Request, type Response } from 'express';
 import multer from 'multer';
 
 const upload = multer({ storage: multer.memoryStorage(), limits: { fileSize: 5 * 1024 * 1024 } });
@@ -17,4 +17,10 @@ avatarRouter.post('/avatar', upload.single('file'), (req, res) => {
     return res.status(400).json({ error: 'Không phải ảnh hợp lệ' });
   }
   res.json({ ok: true });
+});
+
+// Lỗi của multer (ví dụ quá 5MB) là lỗi của client: trả 413/400 thay vì 500.
+avatarRouter.use((err: unknown, _req: Request, res: Response, next: NextFunction) => {
+  if (!(err instanceof multer.MulterError)) return next(err);
+  res.status(err.code === 'LIMIT_FILE_SIZE' ? 413 : 400).json({ error: err.code });
 });

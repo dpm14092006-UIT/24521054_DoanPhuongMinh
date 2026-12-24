@@ -1,7 +1,7 @@
 import { Router } from 'express';
 import { S3Client, PutObjectCommand } from '@aws-sdk/client-s3';
 import { getSignedUrl } from '@aws-sdk/s3-request-presigner';
-import { z } from 'zod';
+import { SignSchema } from '../validation.js';
 
 const router = Router();
 const s3 = new S3Client({
@@ -13,19 +13,15 @@ const s3 = new S3Client({
   },
 });
 
-const SignSchema = z.object({
-  mimeType: z.enum(['image/jpeg', 'image/png', 'image/webp']),
-  size: z.number().max(5 * 1024 * 1024),
-});
 
 // Express 5: handler async không cần try/catch
 router.post('/sign', async (req, res) => {
   const parsed = SignSchema.safeParse(req.body);
   if (!parsed.success) return res.status(400).json({ error: parsed.error.issues });
-  const { mimeType } = parsed.data;
+  const { mimeType, size } = parsed.data;
   const key = `evidence/${Date.now()}.${mimeType.split('/')[1]}`;
-  const cmd = new PutObjectCommand({ Bucket: process.env.R2_BUCKET, Key: key, ContentType: mimeType });
-  const uploadUrl = await getSignedUrl(s3, cmd, { expiresIn: 120 });
+  const cmd = new PutObjectCommand({ Bucket: process.env.R2_BUCKET, Key: key, ContentType: mimeType, ContentLength: size });
+  const uploadUrl = await getSignedUrl(s3, cmd, { expiresIn: 120, signableHeaders: new Set(['content-length', 'content-type']) });
   res.json({ uploadUrl, publicUrl: `${process.env.CDN_BASE_URL}/${key}` });
 });
 

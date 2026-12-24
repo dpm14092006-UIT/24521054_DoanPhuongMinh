@@ -3,6 +3,7 @@ import { z } from 'zod';
 import { Post } from '../models/Post.js';
 import { verifyFirebaseToken, type AuthedRequest } from '../middleware/auth.js';
 import { getPusher } from '../pusher.js';
+import { isOwnMedia } from '../validation.js';
 
 export const postsRouter = Router();
 
@@ -16,7 +17,7 @@ function createPostSchema() {
   const cdn = process.env.CDN_BASE_URL ?? '';
   return z.object({
     caption: z.string().min(1).max(500),
-    mediaUrl: z.string().url().startsWith(cdn), // chỉ nhận link CDN của mình
+    mediaUrl: z.url().refine((u) => isOwnMedia(u, cdn), 'mediaUrl không thuộc CDN của app'),
   });
 }
 
@@ -26,7 +27,8 @@ postsRouter.post('/', verifyFirebaseToken, async (req: AuthedRequest, res) => {
   const post = await Post.create({
     ...parsed.data,
     authorUid: req.user!.uid,
-    username: req.user!.name ?? req.user!.email ?? 'anonymous',
+    // Feed công khai: không dùng nguyên địa chỉ email làm tên hiển thị.
+    username: req.user!.name ?? req.user!.email?.split('@')[0] ?? 'anonymous',
   });
   const dto = toDto(post.toObject());
   await getPusher()?.trigger('posts', 'inserted', dto);
