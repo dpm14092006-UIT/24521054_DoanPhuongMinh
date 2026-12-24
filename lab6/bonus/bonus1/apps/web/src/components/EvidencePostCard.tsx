@@ -1,7 +1,13 @@
 import { useState } from 'react';
 import type { FeedPost } from '../types/post';
 
-export function EvidencePostCard({ post }: { post: FeedPost }) {
+interface Props {
+  post: FeedPost;
+  onRetry?: () => void;
+  onDiscard?: () => void;
+}
+
+export function EvidencePostCard({ post, onRetry, onDiscard }: Props) {
   const [liked, setLiked] = useState(false);
   const [verified, setVerified] = useState(false);
   const [shared, setShared] = useState('');
@@ -22,6 +28,14 @@ export function EvidencePostCard({ post }: { post: FeedPost }) {
         <time dateTime={post.createdAt}>{new Date(post.createdAt).toLocaleString('vi-VN')}</time>
       </header>
       {post.pending && <p className="badge">Đang gửi…</p>}
+      {post.queued && (
+        <div className="actions">
+          <p className="badge">Pending Sync</p>
+          {post.queueError && <p role="alert" className="error">Không gửi được: {post.queueError}</p>}
+          <button type="button" onClick={onRetry}>Gửi lại</button>
+          <button type="button" onClick={onDiscard}>Bỏ bài</button>
+        </div>
+      )}
       <img src={post.mediaUrl} alt={`Ảnh minh chứng: ${post.caption}`} loading="lazy" width={600} height={338} />
       <p>{post.caption}</p>
       <div className="actions">
