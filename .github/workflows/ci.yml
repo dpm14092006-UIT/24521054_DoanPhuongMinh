@@ -1,0 +1,191 @@
+# Lab 06 Homeworks 1–3 quality pipeline (slides 21, 32, 33). Runs on every push and pull request.
+# Every package: npm ci -> TypeScript strict -> ESLint -> Vitest (-> build), then headless Playwright E2E + axe.
+#
+# Paths are relative to the course repository root.
+name: Full-Stack CI Quality Pipeline
+
+on: [push, pull_request]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: lab6-hw-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  # Slide 32 pins Node 20; Vitest 5, jsdom 31 and firebase-admin 14 need Node >= 22 (hw3 AI_FAILURE_AUDIT AUD-01).
+  NODE_VERSION: 22
+
+jobs:
+  hygiene:
+    name: Hygiene — no secrets, Heroku URLs or GridFS (slide 33 hard penalties)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: No committed .env or service-account files
+        run: |
+          if git ls-files -- 'lab6/homework/**' | grep -E '(^|/)\.env(\.local)?$|service-account.*\.json$'; then
+            echo "::error::Secret files are tracked by git"; exit 1
+          fi
+      - name: No dead Heroku URLs or gridfs-stream imports in code
+        run: |
+          if git grep -nE 'herokuapp\.com|gridfs-stream|multer-gridfs-storage' -- 'lab6/homework/**/*.ts' 'lab6/homework/**/*.tsx' 'lab6/homework/**/*.js' 'lab6/homework/**/*.json' ':(exclude)**/package-lock.json' ':(exclude)**/eslint.config.js' ':(exclude)**/tests/**' ':(exclude)**/test/**' ':(exclude)lab6/homework/homework-2/mcp-dev-agent/src/tools/secretRules.ts'; then
+            echo "::error::Legacy Heroku URL or GridFS import found"; exit 1
+          fi
+
+  hw1-server:
+    name: HW1 API — typecheck, lint, Vitest
+    runs-on: ubuntu-latest
+    defaults: { run: { working-directory: lab6/homework/homework-1/server } }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: '${{ env.NODE_VERSION }}', cache: npm, cache-dependency-path: lab6/homework/homework-1/server/package-lock.json }
+      - run: npm ci
+      - name: TypeScript Strict Check
+        run: npm run typecheck
+      - name: Linter Check
+        run: npm run lint
+      - name: Unit & Integration Tests
+        run: npm test
+
+  hw1-client:
+    name: HW1 web — typecheck, lint, Vitest, build, bundle leak check
+    runs-on: ubuntu-latest
+    defaults: { run: { working-directory: lab6/homework/homework-1/client } }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: '${{ env.NODE_VERSION }}', cache: npm, cache-dependency-path: lab6/homework/homework-1/client/package-lock.json }
+      - run: npm ci
+      - name: TypeScript Strict Check
+        run: npm run typecheck
+      - name: Linter Check
+        run: npm run lint
+      - name: Unit & Integration Tests
+        run: npm test
+      - name: Build
+        run: npm run build
+      - name: Zero bundle leaks
+        run: |
+          if grep -rlE 'CLOUDINARY_API_SECRET|api_secret|PUSHER_SECRET|BEGIN PRIVATE KEY' dist/assets; then
+            echo "::error::Secret found in client bundle"; exit 1
+          fi
+
+  hw1-e2e:
+    name: HW1 E2E — Playwright + axe (desktop + mobile)
+    needs: hw1-client
+    runs-on: ubuntu-latest
+    defaults: { run: { working-directory: lab6/homework/homework-1/client } }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: '${{ env.NODE_VERSION }}', cache: npm, cache-dependency-path: lab6/homework/homework-1/client/package-lock.json }
+      - run: npm ci
+      - name: Install Playwright Browsers
+        run: npx playwright install --with-deps chromium
+      - name: End-to-End Tests
+        run: npx playwright test
+        env: { CI: 'true' }
+      - uses: actions/upload-artifact@v4
+        if: failure()
+        with: { name: hw1-playwright-report, path: lab6/homework/homework-1/client/playwright-report, retention-days: 7 }
+
+  hw2:
+    name: HW2 MCP dev agent — typecheck, lint, Vitest, build, secret scan
+    runs-on: ubuntu-latest
+    defaults: { run: { working-directory: lab6/homework/homework-2/mcp-dev-agent } }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: '${{ env.NODE_VERSION }}', cache: npm, cache-dependency-path: lab6/homework/homework-2/mcp-dev-agent/package-lock.json }
+      - run: npm ci
+      - name: TypeScript Strict Check
+        run: npm run typecheck
+      - name: Linter Check
+        run: npm run lint
+      - name: Unit & Integration Tests (scripted model, real MCP stdio + HTTP servers)
+        run: npm test
+      - name: Build
+        run: npm run build
+      - name: Scan Homework 1 with scan_env_secrets (fails on critical findings)
+        run: npm run scan
+        env: { SCAN_ROOT: ../../homework-1 }
+
+  hw2-e2e:
+    name: HW2 E2E — audit_wcag_route in real Chromium
+    needs: hw2
+    runs-on: ubuntu-latest
+    defaults: { run: { working-directory: lab6/homework/homework-2/mcp-dev-agent } }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: '${{ env.NODE_VERSION }}', cache: npm, cache-dependency-path: lab6/homework/homework-2/mcp-dev-agent/package-lock.json }
+      - run: npm ci
+      - name: Install Playwright Browsers
+        run: npx playwright install --with-deps chromium
+      - name: End-to-End Tests
+        run: npm run test:e2e
+        env: { CI: 'true' }
+
+  hw3-server:
+    name: HW3 API — typecheck, lint, Vitest streak-edge tests, build
+    runs-on: ubuntu-latest
+    defaults: { run: { working-directory: lab6/homework/homework-3/server } }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: '${{ env.NODE_VERSION }}', cache: npm, cache-dependency-path: lab6/homework/homework-3/server/package-lock.json }
+      - run: npm ci
+      - name: TypeScript Strict Check
+        run: npm run typecheck
+      - name: Linter Check
+        run: npm run lint
+      - name: Unit & Integration Tests
+        run: npm run test
+      - name: Build
+        run: npm run build
+
+  hw3-client:
+    name: HW3 web — typecheck, lint, Vitest, build
+    runs-on: ubuntu-latest
+    defaults: { run: { working-directory: lab6/homework/homework-3/client } }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: '${{ env.NODE_VERSION }}', cache: npm, cache-dependency-path: lab6/homework/homework-3/client/package-lock.json }
+      - run: npm ci
+      - name: TypeScript Strict Check
+        run: npm run typecheck
+      - name: Linter Check
+        run: npm run lint
+      - name: Unit & Integration Tests
+        run: npm run test
+      - name: Build
+        run: npm run build
+
+  hw3-e2e:
+    name: HW3 E2E — Playwright + axe streak-edge assertions
+    needs: [hw3-server, hw3-client]
+    runs-on: ubuntu-latest
+    defaults: { run: { working-directory: lab6/homework/homework-3/client } }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '${{ env.NODE_VERSION }}'
+          cache: npm
+          cache-dependency-path: |
+            lab6/homework/homework-3/server/package-lock.json
+            lab6/homework/homework-3/client/package-lock.json
+      - name: Install server and client
+        run: npm ci --prefix ../server && npm ci
+      - name: Install Playwright Browsers
+        run: npx playwright install --with-deps chromium
+      - name: End-to-End Tests
+        run: npx playwright test
+        env: { CI: 'true' }
+      - uses: actions/upload-artifact@v4
+        if: failure()
+        with: { name: hw3-playwright-report, path: lab6/homework/homework-3/client/playwright-report, retention-days: 7 }
