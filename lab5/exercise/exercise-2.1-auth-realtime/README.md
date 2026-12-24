@@ -13,4 +13,4 @@ Set the browser Firebase values and `VITE_PUSHER_KEY` / `VITE_PUSHER_CLUSTER` in
 
 The Sprint 3 network-panel check still needs a real configured Pusher app and a manual run in the browser.
 
-![Exercise 2.1](exercise-2.1.jpg)
+Ảnh (chỉ lưu trên máy): `exercise-2.1.jpg`

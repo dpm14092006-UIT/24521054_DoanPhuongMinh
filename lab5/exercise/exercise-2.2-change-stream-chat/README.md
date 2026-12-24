@@ -14,4 +14,4 @@ Set `FIREBASE_SERVICE_ACCOUNT_JSON` on the server or configure Google Applicatio
 
 The API intentionally omits chat history. Messages loaded in the current room arrive live; refreshing does not fetch prior messages.
 
-![Exercise 2.2](exercise-2.2.jpg)
+Ảnh (chỉ lưu trên máy): `exercise-2.2.jpg`

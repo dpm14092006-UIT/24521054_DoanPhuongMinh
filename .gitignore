@@ -4,3 +4,8 @@
 **/.env.*
 !**/.env.example
 **/serviceAccountKey.json
+
+# Evidence screenshots stay on this machine only; images used by the apps are committed
+**/screenshots/
+lab1/HW3/docs/*.png
+lab5/exercise/*/exercise-*.jpg

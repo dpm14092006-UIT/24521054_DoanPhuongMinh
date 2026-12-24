@@ -38,7 +38,7 @@ Bản nháp có 3 lỗi chồng lên nhau:
   Bản nháp chậm thêm khoảng 1 phút cho mỗi phút ẩn tab và giữ nguyên độ lệch sau khi quay lại.
   Bản sửa chỉ hiện số cũ trong lúc bị ẩn, ngay lần chạy kế tiếp là đúng lại (lệch 0).
 
-  ![Bản nháp lệch 210 giây sau 4 phút ẩn tab](docs/drift.png)
+  Bản nháp lệch 210 giây sau 4 phút ẩn tab (ảnh chỉ lưu trên máy: `docs/drift.png`)
 
   *Lưu ý:* lần đo đầu tiên của tôi cho kết quả lệch 0–1 giây vì Puppeteer mặc định bật cờ
   `--disable-background-timer-throttling` (tắt đúng cơ chế làm chậm timer cần kiểm tra).
@@ -48,18 +48,18 @@ Bản nháp có 3 lỗi chồng lên nhau:
   - Asia/Ho_Chi_Minh: `50 ngày 5 giờ 50 phút`
   - Asia/Tokyo: `50 ngày 3 giờ 50 phút` → ít hơn đúng 2 giờ, dù cùng một sự kiện.
 
-  ![Múi giờ Việt Nam](docs/timezone-vn.png)
-  ![Múi giờ Tokyo – đếm ít hơn 2 giờ](docs/timezone.png)
+  Múi giờ Việt Nam (ảnh chỉ lưu trên máy: `docs/timezone-vn.png`)
+  Múi giờ Tokyo – đếm ít hơn 2 giờ (ảnh chỉ lưu trên máy: `docs/timezone.png`)
 
 - **Breakpoint tại dòng `seconds--`** (countdown.js dòng 4), mốc tạm đặt ~8 giây sau khi mở trang
   (chỉ sửa tạm để test, không commit): breakpoint dừng 16 lần trong 16 giây, trong đó
   **9 lần sau khi đã về 0**; màn hình hiện `-1 -1 -1 -9`.
 
-  ![Breakpoint vẫn dừng sau khi về 0, hiện số âm](docs/leak.png)
+  Breakpoint vẫn dừng sau khi về 0, hiện số âm (ảnh chỉ lưu trên máy: `docs/leak.png`)
 
 - **Git diff** giữa bản nháp và bản sửa: `git diff HEAD~1 -- HW3/js/countdown.js`
 
-  ![git diff countdown](docs/diff-countdown.png)
+  git diff countdown (ảnh chỉ lưu trên máy: `docs/diff-countdown.png`)
 
 ### 3. Cách sửa
 - Lưu mốc dạng ISO 8601 UTC (`2026-12-05T12:00:00Z`) trong `data-target`, parse bằng `Date.parse`;
@@ -69,12 +69,12 @@ Bản nháp có 3 lỗi chồng lên nhau:
   về 0 thì không hẹn tiếp và gọi `onDone`; trả về hàm `stop()` để có thể `clearTimeout`.
 - `Math.max(0, …)` nên đồng hồ không bao giờ âm.
 - **Kiểm chứng lại cả 3 bài test, cả 3 đạt:**
-  - Ẩn tab 4 phút → quay lại lệch **0 giây** ([docs/drift-fixed.png](docs/drift-fixed.png)).
+  - Ẩn tab 4 phút → quay lại lệch **0 giây** (`docs/drift-fixed.png`).
   - Tokyo và Việt Nam đếm ra cùng một con số (`50:05:48:18` / `50:05:48:16`, chênh 2 giây do
     hai lần đo cách nhau 2,3 giây); dòng giờ sự kiện hiển thị 19:00 ở Việt Nam, 21:00 ở Tokyo
-    ([docs/timezone-fixed.png](docs/timezone-fixed.png)).
+    (`docs/timezone-fixed.png`).
   - Breakpoint trong `tick()` chỉ dừng **1 lần** sau mốc 0 (lần cuối để dừng hẳn), màn hình
-    đứng ở `00`, dòng "Sự kiện đã bắt đầu" hiện ra ([docs/leak-fixed.png](docs/leak-fixed.png)).
+    đứng ở `00`, dòng "Sự kiện đã bắt đầu" hiện ra (`docs/leak-fixed.png`).
 
 ---
 
@@ -98,7 +98,7 @@ Console đếm số lần gọi API (`api.js` in `[api] Lần gọi thứ N`). B
 - Console hiện `Lần gọi thứ 1` … `Lần gọi thứ 5` → **API bị gọi 5 lần**.
 - Trong lúc gửi: `data-state="submitting"` nhưng `button.disabled = false`.
 
-![Bấm 5 lần → API bị gọi 5 lần](docs/double-submit.png)
+Bấm 5 lần → API bị gọi 5 lần (ảnh chỉ lưu trên máy: `docs/double-submit.png`)
 
 ### 3. Cách sửa
 Phòng thủ 3 lớp, một lớp hỏng thì hai lớp còn lại vẫn chặn:
@@ -110,7 +110,7 @@ Phòng thủ 3 lớp, một lớp hỏng thì hai lớp còn lại vẫn chặn:
 **Kiểm chứng:** bấm 5 lần → Console chỉ có `Lần gọi thứ 1`, nút bị khoá trong lúc gửi.
 Lần gửi thứ hai khi đang `success` bị chặn hẳn, trạng thái và giao diện luôn khớp nhau.
 
-![Sau khi sửa: chỉ 1 lần gọi API](docs/double-submit-fixed.png)
+Sau khi sửa: chỉ 1 lần gọi API (ảnh chỉ lưu trên máy: `docs/double-submit-fixed.png`)
 
 ---
 
@@ -134,7 +134,7 @@ Nhập Họ tên = `<img src=x onerror=alert(1)>`, email hợp lệ, gửi:
 CSP đã chặn kịp `onerror` nên `alert` không chạy, nhưng code vẫn sai: chỉ cần CSP bị nới lỏng
 (thêm `'unsafe-inline'`) là kẻ xấu chạy được JavaScript trên trang.
 
-![Thẻ img thật trong #form-status và lỗi CSP](docs/xss.png)
+Thẻ img thật trong #form-status và lỗi CSP (ảnh chỉ lưu trên máy: `docs/xss.png`)
 
 ### 3. Cách sửa
 - Mọi chỗ hiển thị dữ liệu dùng `textContent` (không còn `innerHTML` nào trong `js/`):
@@ -149,7 +149,7 @@ CSP đã chặn kịp `onerror` nên `alert` không chạy, nhưng code vẫn sa
 0 lỗi CSP**. Nhập họ tên "A" và email "nam@gmail" → hiện "Họ tên cần ít nhất 2 ký tự. Email
 không hợp lệ." và focus về ô Họ tên.
 
-![Sau khi sửa: hiện như chữ thường, không có thẻ img](docs/xss-fixed.png)
+Sau khi sửa: hiện như chữ thường, không có thẻ img (ảnh chỉ lưu trên máy: `docs/xss-fixed.png`)
 
 ---
 

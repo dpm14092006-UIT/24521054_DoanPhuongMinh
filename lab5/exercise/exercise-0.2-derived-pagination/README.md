@@ -14,4 +14,4 @@ Record a React DevTools Profiler session while switching pages. `ThemeToggle` is
 
 All seeded names and metrics are placeholders. They are not verified PUBG evidence.
 
-![Exercise 0.2](exercise-0.2.jpg)
+Ảnh (chỉ lưu trên máy): `exercise-0.2.jpg`

@@ -12,4 +12,4 @@
 - JSX uses `className`.
 - The Sprint 1 Profiler checkpoint is documented in the root task plan; it still needs a manual capture in React DevTools.
 
-![Exercise 0.1](exercise-0.1.jpg)
+Ảnh (chỉ lưu trên máy): `exercise-0.1.jpg`

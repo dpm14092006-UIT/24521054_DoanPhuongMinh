@@ -14,4 +14,4 @@
 
 The tool is registered only for a signed-in user and feature-detects WebMCP through the React hook. Browser discovery, rejection-without-POST, and approval-with-POST still need manual verification in a supported Chromium runtime with configured services.
 
-![Exercise 3.2](exercise-3.2.jpg)
+Ảnh (chỉ lưu trên máy): `exercise-3.2.jpg`
