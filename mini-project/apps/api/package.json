@@ -1,0 +1,32 @@
+{
+  "name": "@s3t/api",
+  "private": true,
+  "version": "1.0.0",
+  "type": "module",
+  "scripts": {
+    "dev": "tsx watch --env-file=.env src/server.ts",
+    "dev:local": "tsx src/devLocal.ts",
+    "start": "tsx --env-file=.env src/server.ts",
+    "typecheck": "tsc -p tsconfig.json"
+  },
+  "devDependencies": {
+    "@types/cors": "^2.8.19",
+    "@types/express": "^5.0.6",
+    "@types/supertest": "^7.2.1",
+    "mongodb-memory-server": "^12.1.0",
+    "supertest": "^7.3.2",
+    "tsx": "^4.23.16"
+  },
+  "dependencies": {
+    "cloudinary": "^2.12.1",
+    "cors": "^2.8.6",
+    "express": "^5.3.0",
+    "express-rate-limit": "^8.7.6",
+    "firebase-admin": "^14.7.0",
+    "helmet": "^9.0.0",
+    "mongoose": "^8.24.15",
+    "pusher": "^5.3.4",
+    "zod": "^4.6.7",
+    "@s3t/contracts": "*"
+  }
+}
