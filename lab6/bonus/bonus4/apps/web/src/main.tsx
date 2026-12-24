@@ -3,6 +3,7 @@ import { createRoot } from 'react-dom/client';
 import App from './App';
 import { initObservability } from './lib/observability';
 import './styles.css';
+import './styles/a11y.css';
 
 initObservability();
 

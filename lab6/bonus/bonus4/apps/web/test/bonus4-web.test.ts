@@ -68,7 +68,7 @@ describe('3. Gộp token theo khung hình (chống giật INP)', () => {
     expect(queue.length).toBe(1); // chỉ hẹn 1 lần vẽ
     queue.shift()!();
     expect(flushed.length).toBe(1);
-    expect(flushed[0].length).toBe(500);
+    expect(flushed[0]!.length).toBe(500);
   });
 
   it('flush() xả phần còn lại ngay khi stream kết thúc, cancel() bỏ hết', () => {
@@ -102,9 +102,9 @@ describe('3. Gộp token theo khung hình (chống giật INP)', () => {
 
 describe('4. Độ tương phản màu đạt WCAG 2.2 AA', () => {
   const css = readFileSync(new URL('../src/styles/a11y.css', import.meta.url), 'utf8');
-  const v = (name: string) => css.match(new RegExp(`--${name}:\\s*(#[0-9a-fA-F]{3,6})`))![1];
+  const v = (name: string) => css.match(new RegExp(`--${name}:\\s*(#[0-9a-fA-F]{3,6})`))![1]!;
   const dark = css.slice(css.indexOf('prefers-color-scheme: dark'));
-  const darkFocus = dark.match(/--focus-ring:\s*(#[0-9a-fA-F]{6})/)![1];
+  const darkFocus = dark.match(/--focus-ring:\s*(#[0-9a-fA-F]{6})/)![1]!;
 
   const textPairs: [string, string, string][] = [
     ['chữ chính / nền trắng (giao diện sáng)', '#1d2433', '#ffffff'],

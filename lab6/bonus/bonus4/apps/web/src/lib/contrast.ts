@@ -7,11 +7,15 @@ function channel(v: number): number {
 export function luminance(hex: string): number {
   const h = hex.replace('#', '');
   const full = h.length === 3 ? [...h].map((c) => c + c).join('') : h;
-  const [r, g, b] = [0, 2, 4].map((i) => Number.parseInt(full.slice(i, i + 2), 16));
+  if (!/^[0-9a-fA-F]{6}$/.test(full)) throw new Error('Màu phải là hex RGB hợp lệ');
+  const r = Number.parseInt(full.slice(0, 2), 16);
+  const g = Number.parseInt(full.slice(2, 4), 16);
+  const b = Number.parseInt(full.slice(4, 6), 16);
   return 0.2126 * channel(r) + 0.7152 * channel(g) + 0.0722 * channel(b);
 }
 
 export function contrastRatio(a: string, b: string): number {
-  const [hi, lo] = [luminance(a), luminance(b)].sort((x, y) => y - x);
+  const left = luminance(a), right = luminance(b);
+  const hi = Math.max(left, right), lo = Math.min(left, right);
   return (hi + 0.05) / (lo + 0.05);
 }

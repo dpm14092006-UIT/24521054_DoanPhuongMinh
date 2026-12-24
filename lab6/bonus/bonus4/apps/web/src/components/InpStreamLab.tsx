@@ -1,6 +1,6 @@
 // Bonus 4: phòng thử INP. Mở trang với ?inp-lab, so sánh 2 cách nhận token rồi bấm nút "Bấm thử" lúc chữ đang chạy.
 // Không gọi mạng, không cần đăng nhập: token do máy tự sinh rất dồn dập để thấy rõ khác biệt.
-import { useEffect, useId, useRef, useState } from 'react';
+import { useCallback, useEffect, useId, useRef, useState } from 'react';
 import { useTokenStream } from '../hooks/useTokenStream';
 
 type Mode = 'naive' | 'batched';
@@ -16,7 +16,7 @@ async function* fakeTokens(signal?: AbortSignal): AsyncGenerator<string> {
 
 // Vẽ từng chữ thành một <span> cho cố tình "nặng", giống khung chat có định dạng.
 function HeavyText({ text, onRender }: { text: string; onRender: () => void }) {
-  onRender();
+  useEffect(() => { onRender(); });
   return (
     <p className="inp-lab__text">
       {text.split(' ').map((word, i) => (
@@ -34,9 +34,13 @@ export function InpStreamLab() {
   const batched = useTokenStream();
   const [clicks, setClicks] = useState(0);
   const [worstMs, setWorstMs] = useState(0);
+  const [samples, setSamples] = useState(0);
   const [renders, setRenders] = useState(0);
   const renderCount = useRef(0);
   const target = useRef<HTMLButtonElement>(null);
+  const naiveController = useRef<AbortController | null>(null);
+  const onRender = useCallback(() => { renderCount.current += 1; }, []);
+  useEffect(() => () => naiveController.current?.abort(), []);
 
   // Đo độ trễ thật của mỗi cú bấm bằng Event Timing API (giống cách Chrome tính INP).
   useEffect(() => {
@@ -45,6 +49,7 @@ export function InpStreamLab() {
       for (const entry of list.getEntries() as PerformanceEventTiming[]) {
         if (entry.target && target.current?.contains(entry.target as Node)) {
           setWorstMs((w) => Math.max(w, Math.round(entry.duration)));
+          setSamples((n) => n + 1);
         }
       }
     });
@@ -58,6 +63,7 @@ export function InpStreamLab() {
   async function run() {
     renderCount.current = 0;
     setWorstMs(0);
+    setSamples(0);
     setRenders(0);
     setClicks(0);
     if (mode === 'batched') {
@@ -65,7 +71,14 @@ export function InpStreamLab() {
     } else {
       setNaiveText('');
       setNaiveRunning(true);
-      for await (const token of fakeTokens()) setNaiveText((prev) => prev + token); // mỗi token một lần setState
+      naiveController.current?.abort();
+      const mine = new AbortController();
+      naiveController.current = mine;
+      for await (const token of fakeTokens(mine.signal)) {
+        if (mine.signal.aborted) return;
+        setNaiveText((prev) => prev + token);
+      }
+      if (mine.signal.aborted) return;
       setNaiveRunning(false);
     }
     setRenders(renderCount.current);
@@ -100,7 +113,8 @@ export function InpStreamLab() {
         </div>
         <div>
           <dt>Độ trễ bấm lớn nhất</dt>
-          <dd data-testid="inp-worst">{worstMs} ms</dd>
+          <dd data-testid="inp-worst">{samples ? `${worstMs} ms` : '<16 ms (không có mẫu vượt ngưỡng)'}</dd>
+          <span data-testid="inp-samples" className="sr-only">{samples}</span>
         </div>
         <div>
           <dt>Số lần vẽ lại</dt>
@@ -108,7 +122,7 @@ export function InpStreamLab() {
         </div>
       </dl>
       <div className="inp-lab__box" role="region" aria-label="Chữ đang stream" tabIndex={0}>
-        <HeavyText text={text} onRender={() => (renderCount.current += 1)} />
+        <HeavyText text={text} onRender={onRender} />
       </div>
     </section>
   );

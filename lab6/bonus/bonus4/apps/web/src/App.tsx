@@ -1,3 +1,5 @@
+import { AiCaptionHelper } from './components/AiCaptionHelper';
+import { InpStreamLab } from './components/InpStreamLab';
 import * as Sentry from '@sentry/react';
 import { type User, onAuthStateChanged } from 'firebase/auth';
 import { useEffect, useOptimistic, useState } from 'react';
@@ -48,6 +50,8 @@ export default function App() {
         {authError && <p role="alert" className="error">{authError}</p>}
         <StoriesStrip heading="Diễn biến sự việc" stories={INCIDENTS} />
         <EvidenceUploadForm user={user} addOptimistic={addOptimistic} upsert={upsert} enqueue={queue.enqueue} />
+        <AiCaptionHelper user={user} />
+        {new URLSearchParams(location.search).has('inp-lab') && <InpStreamLab />}
         <section aria-label="Bảng tin">
           <h2>Bảng tin</h2>
           {error && <p role="alert" className="error">{error}</p>}

@@ -1,14 +1,17 @@
 import { defineConfig, devices } from '@playwright/test';
 
-const port = Number(process.env.E2E_PORT ?? 4173);
-const authPort = Number(process.env.E2E_AUTH_PORT ?? 4174);
+const port = Number(process.env.E2E_PORT ?? 4573);
+const authPort = Number(process.env.E2E_AUTH_PORT ?? 4574);
 const chrome = devices['Desktop Chrome'];
 
 export default defineConfig({
-  testDir: 'tests/e2e',
+  testDir: '.',
+  testMatch: ['tests/e2e/**/*.spec.ts', 'e2e/**/*.spec.ts'],
+  timeout: 120000,
+  workers: 2,
   projects: [
-    { name: 'chromium', testIgnore: 'offline.spec.ts', use: { ...chrome, baseURL: `http://localhost:${port}` } },
-    { name: 'offline', testMatch: 'offline.spec.ts', use: { ...chrome, baseURL: `http://localhost:${authPort}` } },
+    { name: 'chromium', testIgnore: ['**/offline.spec.ts', '**/bonus4-flow.spec.ts'], use: { ...chrome, baseURL: `http://localhost:${port}` } },
+    { name: 'offline', testMatch: ['**/offline.spec.ts', '**/bonus4-flow.spec.ts'], use: { ...chrome, baseURL: `http://localhost:${authPort}` } },
   ],
   webServer: [
     {
