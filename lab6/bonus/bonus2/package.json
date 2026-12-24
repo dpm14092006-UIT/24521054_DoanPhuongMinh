@@ -17,7 +17,8 @@
     "e2e": "playwright test",
     "build": "npm run build -w apps/web",
     "agent": "npm run agent -w packages/mcp-audit-server",
-    "postinstall": "npm run db:generate -w apps/api"
+    "postinstall": "npm run db:generate -w apps/api",
+    "test:integration": "vitest run --config vitest.integration.config.ts"
   },
   "devDependencies": {
     "@axe-core/playwright": "^4.14.1",
