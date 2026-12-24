@@ -2,7 +2,6 @@ import { Router } from 'express';
 import { z } from 'zod';
 import { verifyFirebaseToken } from '../middleware/auth';
 import { Post } from '../models/Post';
-import { broadcastInserted } from '../realtime';
 
 export const postsRouter = Router();
 
@@ -43,6 +42,5 @@ postsRouter.post('/', verifyFirebaseToken, async (req, res) => {
     res.status(200).json(await Post.findOne(key).lean());
     return;
   }
-  await broadcastInserted(post);
   res.status(201).json(post);
 });
