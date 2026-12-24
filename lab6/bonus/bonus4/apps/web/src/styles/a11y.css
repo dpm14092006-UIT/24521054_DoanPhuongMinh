@@ -1,0 +1,171 @@
+/* Bonus 4: WCAG 2.2 AA + EAA. Nạp file này SAU file CSS cũ để ghi đè. */
+
+:root {
+  --focus-ring: #c2410c; /* trên nền trắng 5.2:1 */
+  --focus-ring-on-dark: #fdba74; /* trên thanh tiêu đề #12305c 9.1:1 */
+}
+
+/* 1. Vùng bấm tối thiểu 44x44 CSS px */
+button,
+[role='button'],
+summary,
+select,
+input[type='submit'],
+input[type='button'],
+input[type='file'] {
+  min-height: 44px;
+  min-width: 44px;
+}
+a:not(p a) {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+}
+input[type='checkbox'],
+input[type='radio'] {
+  width: 24px;
+  height: 24px;
+  margin: 0;
+}
+label:has(> input[type='checkbox'], > input[type='radio']) {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  min-height: 44px;
+  cursor: pointer;
+}
+
+/* 2. Vòng focus rõ ràng, chỉ hiện khi dùng bàn phím */
+:focus-visible {
+  outline: 3px solid var(--focus-ring);
+  outline-offset: 2px;
+}
+.topbar :focus-visible {
+  outline-color: var(--focus-ring-on-dark);
+}
+:focus:not(:focus-visible) {
+  outline: none;
+}
+
+/* 3. Chữ chỉ dành cho trình đọc màn hình */
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+/* 4. Người dùng chọn giảm chuyển động */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+/* 5. Khung AI và phòng thử INP */
+.ai-helper form {
+  display: grid;
+  gap: 0.5rem;
+}
+.ai-helper__output,
+.inp-lab__box {
+  white-space: pre-wrap;
+  min-height: 4.5rem;
+  max-height: 12rem;
+  overflow-y: auto;
+  margin-top: 0.75rem;
+  padding: 0.75rem;
+  border: 1px solid #6b7688;
+  border-radius: 6px;
+}
+.inp-lab fieldset {
+  border: 1px solid #6b7688;
+  border-radius: 6px;
+  margin: 0 0 0.75rem;
+}
+
+/* 6. Giao diện tối: mọi cặp màu chữ/nền >= 4.5:1, viền và vòng focus >= 3:1 (đã kiểm bằng test) */
+@media (prefers-color-scheme: dark) {
+  :root {
+    color-scheme: dark;
+    --bg: #0b1220;
+    --surface: #162033;
+    --surface-2: #1f2b42;
+    --topbar: #0a1a33;
+    --text: #e5e9f0;
+    --muted: #a9b4c6;
+    --border: #3b4a63;
+    --field-border: #8b97ab;
+    --accent: #93c5fd;
+    --accent-text: #0b1220;
+    --danger: #fca5a5;
+    --badge-bg: #4a1d0a;
+    --badge-text: #fed7aa;
+    --focus-ring: #fb923c;
+    --focus-ring-on-dark: #fdba74;
+  }
+  body {
+    background: var(--bg);
+    color: var(--text);
+  }
+  .card,
+  .story,
+  form.card {
+    background: var(--surface);
+    border-color: var(--border);
+    color: var(--text);
+  }
+  .topbar {
+    background: var(--topbar);
+    color: var(--text);
+  }
+  time,
+  .stats dt {
+    color: var(--muted);
+  }
+  a {
+    color: var(--accent);
+  }
+  button {
+    background: var(--surface-2);
+    color: var(--accent);
+    border-color: var(--accent);
+  }
+  button[type='submit'],
+  button[aria-pressed='true'] {
+    background: var(--accent);
+    color: var(--accent-text);
+  }
+  textarea,
+  input,
+  select {
+    background: var(--bg);
+    color: var(--text);
+    border-color: var(--field-border);
+  }
+  .ai-helper__output,
+  .inp-lab__box,
+  .inp-lab fieldset {
+    border-color: var(--field-border);
+  }
+  .badge {
+    background: var(--badge-bg);
+    color: var(--badge-text);
+  }
+  .error {
+    color: var(--danger);
+  }
+  article img {
+    background: var(--surface-2);
+  }
+}

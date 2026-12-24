@@ -1,0 +1,13 @@
+node_modules/
+dist/
+dist-e2e/
+.env
+.env.*
+!.env.example
+playwright-report/
+test-results/
+generated/
+
+findings.json
+review.md
+audit-artifacts/
