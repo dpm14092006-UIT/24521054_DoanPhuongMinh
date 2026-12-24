@@ -61,3 +61,9 @@ test('không vi phạm WCAG 2.2 AA (axe)', async ({ page }) => {
   const result = await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa', 'wcag21aa', 'wcag22aa']).analyze();
   expect(result.violations).toEqual([]);
 });
+
+test('bài đã xác minh hiện nhãn của kiểm duyệt viên', async ({ page }) => {
+  await page.route('**/api/v2/posts', (route) => route.fulfill({ json: [{ ...posts[0], moderation: 'verify' }] }));
+  await page.goto('/');
+  await expect(page.getByText('Kiểm duyệt viên đã xác minh')).toBeVisible();
+});
