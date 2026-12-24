@@ -12,9 +12,11 @@
     "agent": "tsx src/agent/runAgent.ts",
     "typecheck": "tsc -p tsconfig.json",
     "scan": "tsx src/ciScan.ts",
-    "check:stdio": "tsx src/checkStdio.ts"
+    "check:stdio": "tsx src/checkStdio.ts",
+    "snapshot": "tsx src/playwrightSnapshot.ts"
   },
   "devDependencies": {
+    "@playwright/mcp": "^0.0.88",
     "tsx": "^4.23.16"
   },
   "dependencies": {
