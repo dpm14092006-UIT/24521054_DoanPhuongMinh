@@ -1,0 +1,56 @@
+name: Lab 6 Bonus Quality
+on:
+  push:
+    paths: ['lab6/bonus/**', '.github/workflows/lab6-bonus*.yml']
+  pull_request:
+    paths: ['lab6/bonus/**', '.github/workflows/lab6-bonus*.yml']
+permissions: { contents: read }
+jobs:
+  quality:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix: { bonus: [bonus1, bonus2, bonus3] }
+    defaults:
+      run:
+        working-directory: lab6/bonus/${{ matrix.bonus }}
+    steps:
+      - uses: actions/checkout@v4
+        with: { persist-credentials: false }
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: lab6/bonus/${{ matrix.bonus }}/package-lock.json
+      - run: npm ci
+      - run: npm run typecheck
+      - run: npm run lint
+      - run: npm run test
+      - run: npx playwright install --with-deps chromium
+      - run: npx playwright test
+        env: { CI: 'true' }
+
+  real-services:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    defaults:
+      run: { working-directory: lab6/bonus/bonus2 }
+    steps:
+      - uses: actions/checkout@v4
+        with: { persist-credentials: false }
+      - uses: actions/setup-node@v4
+        with: { node-version: 24 }
+      - run: npm ci
+      - run: docker compose up -d --wait
+      - name: Initialize replica set and wait for primary
+        run: |
+          docker compose exec -T mongo mongosh --port 57017 --quiet --eval 'rs.initiate({_id:"lab6",members:[{_id:0,host:"localhost:57017"}]})'
+          docker compose exec -T mongo mongosh --port 57017 --quiet --eval 'while(!db.hello().isWritablePrimary){sleep(200)}'
+      - run: npm run db:deploy -w apps/api
+        env: { DATABASE_URL: 'postgresql://postgres@127.0.0.1:55432/lab6_bonus2_test' }
+      - run: npm run test:integration
+      - run: npm ci && npm run test:integration
+        working-directory: lab6/bonus/bonus1
+      - if: always()
+        run: docker compose down
