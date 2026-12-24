@@ -21,7 +21,7 @@
     "test": "vitest run",
     "e2e": "playwright test",
     "lighthouse": "node scripts/lighthouse.mjs",
-    "verify": "bash scripts/s3t_pulse_verify.sh",
+    "verify": "node scripts/verify.mjs",
     "contrast": "node scripts/contrast.mjs",
     "mcp:stdio": "npm run start -w packages/mcp-audit"
   },

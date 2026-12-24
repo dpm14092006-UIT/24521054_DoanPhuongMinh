@@ -1,0 +1,83 @@
+# Mini Project S3T Pulse (slide 40-44). Chạy khi có thay đổi trong mini-project/.
+name: Mini Project Quality Pipeline
+
+on:
+  push:
+    paths: ['mini-project/**', '.github/workflows/mini-project.yml']
+  pull_request:
+    paths: ['mini-project/**', '.github/workflows/mini-project.yml']
+
+permissions:
+  contents: read
+
+concurrency:
+  group: mini-project-${{ github.ref }}
+  cancel-in-progress: true
+
+defaults:
+  run:
+    working-directory: mini-project
+
+jobs:
+  quality:
+    name: 1. Typecheck, lint, tương phản, quét secret, audit
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version-file: mini-project/.nvmrc, cache: npm, cache-dependency-path: mini-project/package-lock.json }
+      - run: npm ci
+      - run: npm run typecheck
+      - run: npm run lint
+      - run: npm run contrast
+      - name: Không có secret, Heroku, gridfs-stream (dùng chính MCP audit tools)
+        run: npm run scan -w packages/mcp-audit
+      - run: npm audit --audit-level=high
+
+  unit:
+    name: 2. Vitest (MongoDB trong bộ nhớ, Chromium cho audit_wcag_route)
+    needs: quality
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version-file: mini-project/.nvmrc, cache: npm, cache-dependency-path: mini-project/package-lock.json }
+      - run: npm ci
+      - run: npx playwright install --with-deps chromium
+      - run: npm test
+
+  e2e:
+    name: 3. Playwright + axe (WCAG 2.2 AA)
+    needs: unit
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version-file: mini-project/.nvmrc, cache: npm, cache-dependency-path: mini-project/package-lock.json }
+      - run: npm ci
+      - run: npx playwright install --with-deps chromium
+      - run: npm run e2e
+        env: { CI: 'true' }
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: { name: mini-project-playwright-report, path: mini-project/playwright-report, retention-days: 7 }
+
+  lighthouse:
+    name: 4. Lighthouse Accessibility >= 95
+    needs: unit
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version-file: mini-project/.nvmrc, cache: npm, cache-dependency-path: mini-project/package-lock.json }
+      - run: npm ci
+      - run: npx playwright install --with-deps chromium
+      - name: Chạy API chế độ stub và web đã build rồi đo
+        run: |
+          npm run dev:local -w apps/api &
+          npm run preview:stub -w apps/web &
+          npx wait-on -t 180000 http://localhost:8080/api/v2/health http://localhost:4173
+          CHROME_PATH=$(node -e "console.log(require('playwright').chromium.executablePath())") npm run lighthouse
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: { name: mini-project-lighthouse-report, path: mini-project/lighthouse-report, retention-days: 7 }
