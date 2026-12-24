@@ -3,6 +3,7 @@ import { Router } from 'express';
 import { v2 as cloudinary } from 'cloudinary';
 import { z } from 'zod';
 import { verifyFirebaseToken } from '../middleware/auth';
+import { rateLimit } from '../middleware/rateLimit';
 import { ALLOWED_MIME, BadRequest, MAX_BYTES, avatarUpload, sniffImage } from '../middleware/imageGuard';
 
 export const mediaRouter = Router();
@@ -13,7 +14,7 @@ const SignRequest = z.object({
 });
 
 // Cấp "vé" upload: trình duyệt cầm chữ ký này gửi ảnh thẳng lên Cloudinary.
-mediaRouter.post('/sign', verifyFirebaseToken, (req, res) => {
+mediaRouter.post('/sign', verifyFirebaseToken, rateLimit('sign', 10), (req, res) => {
   SignRequest.parse(req.body);
   const params = {
     timestamp: Math.round(Date.now() / 1000),
