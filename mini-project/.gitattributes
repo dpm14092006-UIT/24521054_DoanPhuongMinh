@@ -1,0 +1,2 @@
+# Script chạy bằng bash phải giữ LF kể cả trên Windows
+*.sh text eol=lf
