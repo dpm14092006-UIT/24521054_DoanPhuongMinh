@@ -1,8 +1,10 @@
 import AxeBuilder from '@axe-core/playwright';
 import type { McpServer } from '@modelcontextprotocol/server';
+import { mkdir, writeFile } from 'node:fs/promises';
+import path from 'node:path';
 import { chromium } from 'playwright';
 import { z } from 'zod';
-import { toolError } from '../shared';
+import { PROJECT_ROOT, toolError } from '../shared';
 
 const Violation = z.object({ rule: z.string(), detail: z.string() });
 type Violation = z.infer<typeof Violation>;
@@ -42,12 +44,18 @@ export function registerWcagTool(server: McpServer) {
       try {
         const page = await (await browser.newContext()).newPage();
         await page.goto(url, { waitUntil: 'load', timeout: 15_000 });
-        const violations = parseAriaSnapshot(await page.locator('body').ariaSnapshot());
+        const snapshot = await page.locator('body').ariaSnapshot();
+        const violations = parseAriaSnapshot(snapshot);
         const axe = await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa', 'wcag21aa', 'wcag22aa']).analyze();
         for (const v of axe.violations) {
           for (const node of v.nodes) violations.push({ rule: v.id, detail: `${v.help}: ${node.html.slice(0, 160)}` });
         }
         const result = { violationCount: violations.length, violations };
+        const artifacts = path.resolve(process.env.AUDIT_ARTIFACT_DIR ?? path.join(PROJECT_ROOT, 'audit-artifacts'));
+        await mkdir(artifacts, { recursive: true });
+        await writeFile(path.join(artifacts, 'accessibility.yml'), snapshot);
+        await writeFile(path.join(artifacts, 'wcag.json'), JSON.stringify(result, null, 2));
+        await page.screenshot({ path: path.join(artifacts, 'wcag-page.png') });
         return {
           isError: violations.length > 0,
           content: [{ type: 'text', text: JSON.stringify(result, null, 2) }],

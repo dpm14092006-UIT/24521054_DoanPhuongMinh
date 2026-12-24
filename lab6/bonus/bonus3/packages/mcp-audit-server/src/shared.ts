@@ -10,7 +10,7 @@ export function resolveInside(p: string): string {
   return full;
 }
 
-const SKIP = new Set(['node_modules', 'dist', '.git', 'fixtures', 'playwright-report', 'test-results', 'generated']);
+const SKIP = new Set(['node_modules', 'dist', 'dist-e2e', '.git', 'fixtures', 'screenshots', 'audit-artifacts', 'playwright-report', 'test-results', 'generated']);
 
 export async function listFiles(dir: string): Promise<string[]> {
   const out: string[] = [];

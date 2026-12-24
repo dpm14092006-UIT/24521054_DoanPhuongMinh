@@ -1,5 +1,6 @@
 // Job 1 (KHÔNG có secret): audit bản preview của PR, ghi kết quả ra findings.json
-import { writeFile } from 'node:fs/promises';
+import { mkdir, writeFile } from 'node:fs/promises';
+import path from 'node:path';
 import { startHttpServer } from './http';
 import { connectHttp } from './httpClient';
 import { BrowserFindings } from './report';
@@ -15,7 +16,9 @@ try {
     wcag: (wcag.structuredContent as { violations: unknown }).violations,
     ...(vitals.structuredContent as object),
   });
-  await writeFile(process.env.FINDINGS_FILE ?? 'findings.json', JSON.stringify(findings, null, 2));
+  const output = process.env.FINDINGS_FILE ?? 'findings.json';
+  await mkdir(path.dirname(path.resolve(output)), { recursive: true });
+  await writeFile(output, JSON.stringify(findings, null, 2));
   console.log(findings);
 } finally {
   await client.close();
