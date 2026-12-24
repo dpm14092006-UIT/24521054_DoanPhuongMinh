@@ -1,3 +1,4 @@
+import { setTimeout } from 'node:timers/promises';
 import type { RequestHandler } from 'express';
 import { createClient } from 'redis';
 
@@ -10,7 +11,9 @@ function connect() {
 }
 let connection: ReturnType<typeof connect> | undefined;
 
-const redis = () => (process.env.REDIS_URL ? (connection ??= connect()) : null);
+// connect() chờ mãi khi Redis không tới được, nên chỉ đợi tối đa 1 giây rồi cho yêu cầu đi tiếp.
+const redis = () =>
+  process.env.REDIS_URL ? Promise.race([(connection ??= connect()), setTimeout(1000, null, { ref: false })]) : null;
 
 const SLIDING_WINDOW = `
 local now = redis.call('INCR', KEYS[1])
