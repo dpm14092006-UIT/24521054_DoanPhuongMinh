@@ -1,0 +1,23 @@
+{
+  "name": "@lab6/mcp-audit-server",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "start": "tsx src/index.ts",
+    "demo": "tsx src/demo.ts",
+    "agent": "tsx --env-file=.env src/qaAgent.ts",
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "@ai-sdk/google": "^4.0.149",
+    "@ai-sdk/mcp": "^2.0.122",
+    "@axe-core/playwright": "^4.14.1",
+    "@modelcontextprotocol/client": "^2.6.0",
+    "@modelcontextprotocol/server": "^2.6.0",
+    "ai": "^7.1.20",
+    "diff": "^10.0.1",
+    "playwright": "^1.66.1",
+    "typescript": "5.9",
+    "zod": "^4.6.7"
+  }
+}

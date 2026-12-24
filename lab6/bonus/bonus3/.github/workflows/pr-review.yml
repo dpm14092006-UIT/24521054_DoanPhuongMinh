@@ -1,0 +1,47 @@
+name: MCP PR Reviewer
+on: pull_request
+permissions: {}
+jobs:
+  audit: # chạy code của PR, nên KHÔNG có secret nào ở đây
+    runs-on: ubuntu-latest
+    permissions: { contents: read }
+    steps:
+      - uses: actions/checkout@v4
+        with: { persist-credentials: false }
+      - uses: actions/setup-node@v4
+        with: { node-version: 24, cache: npm }
+      - run: npm ci
+      - run: npx playwright install --with-deps chromium
+      - run: npm run build
+      - name: Start preview
+        run: |
+          npm run preview -w apps/web &
+          curl --retry 20 --retry-connrefused --retry-delay 1 -sf http://localhost:4173 > /dev/null
+      - run: npm run audit -w packages/mcp-audit-server
+        env:
+          FINDINGS_FILE: ${{ github.workspace }}/findings.json
+      - uses: actions/upload-artifact@v4
+        with: { name: findings, path: findings.json }
+
+  review: # có secret, nên chỉ chạy code của nhánh gốc; PR từ fork bị bỏ qua
+    needs: audit
+    if: github.event.pull_request.head.repo.full_name == github.repository
+    runs-on: ubuntu-latest
+    permissions: { contents: read, pull-requests: write }
+    steps:
+      - uses: actions/checkout@v4
+        with: { ref: '${{ github.event.pull_request.base.sha }}', persist-credentials: false }
+      - uses: actions/checkout@v4
+        with: { ref: '${{ github.event.pull_request.head.sha }}', path: pr, persist-credentials: false }
+      - uses: actions/setup-node@v4
+        with: { node-version: 24 }
+      - run: npm ci
+      - uses: actions/download-artifact@v4
+        with: { name: findings, path: findings }
+      - run: npm run review -w packages/mcp-audit-server
+        env:
+          AUDIT_ROOT: ${{ github.workspace }}/pr
+          FINDINGS_FILE: ${{ github.workspace }}/findings/findings.json
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          GITHUB_TOKEN: ${{ github.token }}
+          PR_NUMBER: ${{ github.event.pull_request.number }}
