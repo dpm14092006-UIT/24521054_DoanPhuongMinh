@@ -58,7 +58,20 @@ Batching giảm số lần cập nhật ở cả hai lượt. Không khẳng đ�
 - HSTS chỉ được browser áp dụng trên HTTPS. Header `preload` thể hiện cấu hình yêu cầu, không chứng minh domain đã được đăng ký vào preload list. Lượt local HTTP chỉ chứng minh header hiện diện.
 - Event Timing trong phòng thử là độ trễ của button interaction tại máy. Nếu không có event vượt ngưỡng quan sát 16 ms, UI hiện cận trên `<16 ms`, không phải số 0 chính xác. Đây không phải số liệu field INP của toàn bộ người dùng.
 - Axe, kích thước target và focus tests kiểm các view được chạy; chúng không phải chứng nhận pháp lý EAA cho toàn bộ sản phẩm. Mức 44×44 trong bài là yêu cầu cụ thể của slide 39.
-- Screenshot mới nằm trong `screenshots/`, mỗi file một màn hình, không ghép/chèn chữ và bị gitignore. Script chụp ảnh và integration do phiên chính bổ sung được ghi nhận riêng sau khi chạy.
+- Ảnh minh chứng chỉ lưu trên máy (`screenshots/`, bị gitignore), mỗi file một màn hình, không ghép, không chèn chữ.
+
+## Ảnh và kiểm tra trên máy
+
+| File | Nội dung | Cách chụp |
+|---|---|---|
+| `01-typecheck-lint-test-e2e.png` | typecheck, lint, Vitest, Playwright | cửa sổ terminal |
+| `02-headers-cors.png` | header bảo mật; origin lạ bị 403 | cửa sổ terminal, API chạy thật |
+| `03-mongo-byte-checks.png` | 201 / 200 khi gửi lại / 415 với MongoDB 8 thật | cửa sổ terminal |
+| `04`–`09` | chặn file giả, stream AI demo, viền focus, giao diện tối, INP hai chế độ | `npm run evidence` |
+
+`npm run test:integration` cần MongoDB replica set ở `127.0.0.1:57017` (`lab6/bonus/bonus2/compose.yaml`). Trong test này và trong `npm run evidence`, đăng nhập Firebase và phản hồi Cloudinary là giả lập.
+
+Trên Windows với Node 24.15.0, khi máy thiếu RAM, tiến trình con đôi lúc thoát với mã `3221226505` và làm `runAudit.test.ts` hoặc một test Playwright fail; chạy lại thì qua. CI chạy trên Linux.
 
 ## Các bản sửa kế thừa
 
