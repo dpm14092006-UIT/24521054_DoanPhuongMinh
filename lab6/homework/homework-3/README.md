@@ -11,12 +11,13 @@ Chạy trên máy với dữ liệu giả lập và đăng nhập thử.
 - [x] Đếm chuỗi thua, áp chót bảng, fan reaction stories
 Hình (chỉ lưu trên máy, không đưa lên GitHub): `screenshots/01-streak-bang-stories.png`
 
-- [x] Lighthouse accessibility ≥ 95 (đo ở máy), Sentry `browserTracingIntegration` + LCP/INP/CLS
+- [x] Lighthouse accessibility ≥ 95 (đo ở máy)
 Hình (chỉ lưu trên máy, không đưa lên GitHub): `screenshots/02-lighthouse-sentry.png`
 
-- [x] CI: `tsc --noEmit`, ESLint, Vitest ca biên, Playwright
+- [x] CI trên GitHub Actions: typecheck, ESLint, Vitest ca biên, Playwright
 Hình (chỉ lưu trên máy, không đưa lên GitHub): `screenshots/03-ci-test.png`
 
+- [x] Sentry `browserTracingIntegration` + LCP/INP/CLS: có code và test, không có hình vì chưa có DSN
 - [ ] Chưa có live URL, chưa gửi dữ liệu Sentry thật
 
 ## Status
