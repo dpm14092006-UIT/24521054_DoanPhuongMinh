@@ -17,7 +17,7 @@ Chụp bằng Playwright trên app thật. API, Cloudinary và đăng nhập Goo
 
 ![Pending Sync](screenshots/01-pending-sync.png)
 
-**2. Bài nằm trong IndexedDB** (nội dung đọc bằng script, không phải ảnh DevTools)
+**2. Bài nằm trong IndexedDB** (DevTools → Application → IndexedDB → lab6-offline → drafts)
 
 ![IndexedDB](screenshots/02-indexeddb.png)
 
@@ -30,7 +30,7 @@ Chụp bằng Playwright trên app thật. API, Cloudinary và đăng nhập Goo
 npm install
 npm run typecheck && npm run lint && npm run test && npx playwright test
 ```
-Cổng 4173/4174 đang bận thì đặt `E2E_PORT`, `E2E_AUTH_PORT`. Đặt `SHOTS=1` để chụp lại ảnh.
+Cổng 4173/4174 đang bận thì đặt `E2E_PORT`, `E2E_AUTH_PORT`. Đặt `SHOTS=1` để chụp lại ảnh 1 và 3.
 
 Test offline dùng `apps/web/vite.e2e.config.ts` để thay Firebase bằng người dùng giả; bản build thật không chứa nó.
 
