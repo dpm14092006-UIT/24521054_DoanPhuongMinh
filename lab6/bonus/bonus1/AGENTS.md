@@ -2,7 +2,7 @@
 
 ## Approved Technology Stack
 - Frontend: React 19, TypeScript strict mode, Zod v4, Vite
-- Backend: Express 5, Mongoose 8, Cloudinary signed upload, Firebase Auth
+- Backend: Express 5, Mongoose 9, Cloudinary signed upload, Firebase Auth
 - Agent: MCP Server v2 (`@modelcontextprotocol/server`), AI SDK `ToolLoopAgent`
 
 ## Setup
