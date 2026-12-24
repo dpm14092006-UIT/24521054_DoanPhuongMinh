@@ -1,4 +1,6 @@
 import { createHash, randomUUID } from 'node:crypto';
+import { request as httpRequest } from 'node:http';
+import type { AddressInfo } from 'node:net';
 import { MongoMemoryReplSet } from 'mongodb-memory-server';
 import mongoose from 'mongoose';
 import request from 'supertest';
@@ -83,6 +85,20 @@ describe('Ký upload Cloudinary (không đi qua RAM server)', () => {
   it('gửi byte ảnh thô → 415', async () => {
     const res = await request(app).post('/api/v2/posts').set(auth()).set('Content-Type', 'image/png').send(Buffer.alloc(2048));
     expect(res.status).toBe(415);
+  });
+  it('multipart gửi kiểu chunked (không có Content-Length) cũng bị 415', async () => {
+    const server = app.listen(0);
+    const { port } = server.address() as AddressInfo;
+    const status = await new Promise<number>((resolve, reject) => {
+      const req = httpRequest(
+        { port, method: 'POST', path: '/api/v2/posts', headers: { ...auth(), 'Content-Type': 'multipart/form-data; boundary=x', 'Transfer-Encoding': 'chunked' } },
+        (res) => resolve(res.statusCode ?? 0),
+      );
+      req.on('error', reject);
+      req.end('--x--');
+    });
+    server.close();
+    expect(status).toBe(415);
   });
   it('JSON lớn hơn 16KB → 413', async () => {
     const res = await request(app).post('/api/v2/posts').set(auth()).send({ caption: 'x'.repeat(20_000) });
