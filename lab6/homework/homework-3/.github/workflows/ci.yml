@@ -1,0 +1,114 @@
+# Homework 3 quality gate (contract: Lab 6 slide 32). Runs on every push and pull request:
+# TypeScript strict, ESLint, Vitest (incl. streak-edge regressions), build, then headless Playwright E2E.
+#
+# Paths: HW3_DIR is the folder that holds server/ and client/.
+#   - HW3 as its own repo: keep '.'
+#   - In the course repo this copy does not run: the active pipeline is <repo>/.github/workflows/ci.yml
+name: Full-Stack CI Quality Pipeline
+
+on: [push, pull_request]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  HW3_DIR: .
+  # Slide 32 pins Node 20; firebase-admin 14, Vitest 5 and jsdom 31 require Node >= 22 (AI_FAILURE_AUDIT AUD-01).
+  NODE_VERSION: 22
+
+jobs:
+  hygiene:
+    name: Repo hygiene (slide 33 hard penalties)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: No committed .env or service-account files
+        run: |
+          if git ls-files | grep -E '(^|/)\.env(\.local)?$|firebase-service-account.*\.json$'; then
+            echo "::error::Secret files are tracked by git"; exit 1
+          fi
+      - name: No dead Heroku URLs or gridfs-stream imports
+        run: |
+          if git grep -nE 'herokuapp\.com|gridfs-stream' -- "$HW3_DIR" ':(exclude,glob)**/AI_FAILURE_AUDIT.md' ':(exclude,glob)**/AGENTS.md' ':(exclude,glob)**/ci.yml'; then
+            echo "::error::Legacy Heroku URL or gridfs-stream found"; exit 1
+          fi
+
+  server:
+    name: API — typecheck, lint, Vitest, build
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: ${{ env.HW3_DIR }}/server
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          cache: npm
+          cache-dependency-path: ${{ env.HW3_DIR }}/server/package-lock.json
+      - run: npm ci
+      - name: TypeScript Strict Check
+        run: npm run typecheck
+      - name: Linter Check
+        run: npm run lint
+      - name: Unit & Integration Tests
+        run: npm run test
+      - name: Build
+        run: npm run build
+
+  client:
+    name: Web — typecheck, lint, Vitest, build
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: ${{ env.HW3_DIR }}/client
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          cache: npm
+          cache-dependency-path: ${{ env.HW3_DIR }}/client/package-lock.json
+      - run: npm ci
+      - name: TypeScript Strict Check
+        run: npm run typecheck
+      - name: Linter Check
+        run: npm run lint
+      - name: Unit & Integration Tests
+        run: npm run test
+      - name: Build
+        run: npm run build
+
+  e2e:
+    name: Playwright E2E + axe (WCAG 2.2 AA)
+    needs: [server, client]
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: ${{ env.HW3_DIR }}/client
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          cache: npm
+          cache-dependency-path: |
+            ${{ env.HW3_DIR }}/server/package-lock.json
+            ${{ env.HW3_DIR }}/client/package-lock.json
+      - name: Install server and client
+        run: npm ci --prefix ../server && npm ci
+      - name: Install Playwright Browsers
+        run: npx playwright install --with-deps chromium
+      - name: End-to-End Tests
+        run: npx playwright test
+      - name: Upload Playwright report
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: playwright-report
+          path: ${{ env.HW3_DIR }}/client/playwright-report
+          retention-days: 7

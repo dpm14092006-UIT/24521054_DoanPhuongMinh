@@ -1,0 +1,10 @@
+node_modules
+dist
+dist-e2e
+coverage
+playwright-report
+test-results
+.env
+.env.local
+.env.*.local
+firebase-service-account*.json
