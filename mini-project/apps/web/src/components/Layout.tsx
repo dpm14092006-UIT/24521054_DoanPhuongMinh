@@ -34,6 +34,19 @@ export function Layout() {
   const mainRef = useRef<HTMLElement>(null);
   const [menuOpen, setMenuOpen] = useState(false);
   const first = useRef(true);
+  const toggleRef = useRef<HTMLButtonElement>(null);
+
+  // Drawer đang mở: Esc đóng lại và trả focus về nút Menu.
+  useEffect(() => {
+    if (!menuOpen) return;
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key !== 'Escape') return;
+      setMenuOpen(false);
+      toggleRef.current?.focus();
+    };
+    document.addEventListener('keydown', onKey);
+    return () => document.removeEventListener('keydown', onKey);
+  }, [menuOpen]);
 
   // Đổi trang thì đưa focus về nội dung chính để người dùng trình đọc màn hình biết trang đã đổi.
   useEffect(() => {
@@ -54,6 +67,7 @@ export function Layout() {
           S3T Pulse
         </Link>
         <button
+          ref={toggleRef}
           type="button"
           className="btn menu-toggle"
           aria-expanded={menuOpen}

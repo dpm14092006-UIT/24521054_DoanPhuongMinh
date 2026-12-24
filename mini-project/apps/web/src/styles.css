@@ -38,10 +38,11 @@ main:focus { outline: none; }
 }
 .skip-link:focus { top: 0.5rem; }
 
-.shell { min-height: 100vh; display: flex; flex-direction: column; }
+/* shell là container: header và drawer đổi bố cục theo bề rộng của khung, không theo màn hình */
+.shell { min-height: 100vh; display: flex; flex-direction: column; container: shell / inline-size; overflow-x: clip; }
 .site-header {
   display: flex; flex-wrap: wrap; align-items: center; gap: 0.75rem 1.25rem;
-  padding: 0.5rem 1rem; border-bottom: 1px solid var(--border); background: var(--surface);
+  padding: 0.5rem 1rem; border-bottom: 1px solid var(--border); background: var(--surface); position: relative;
 }
 .brand { font-weight: 800; font-size: 1.2rem; text-decoration: none; min-height: 44px; display: inline-flex; align-items: center; }
 .site-header nav { flex: 1 1 auto; }
@@ -110,17 +111,30 @@ tr[aria-current='true'] { background: #fff5f5; font-weight: 700; }
 
 .reel { margin: 1rem 0; }
 .reel video { width: min(360px, 100%); height: auto; aspect-ratio: 9 / 16; background: #000; border-radius: var(--radius); }
+.recoil { max-width: 360px; margin-top: 0.5rem; padding: 0.5rem 0.75rem; border-radius: var(--radius); background: var(--fg); color: #fff; }
+.recoil svg { width: 140px; height: 140px; display: block; }
+.recoil p { margin: 0.25rem 0; }
+.recoil-axis { stroke: #718096; stroke-width: 1; }
+.recoil-trace { fill: none; stroke: #fbbf24; stroke-width: 2.5; stroke-linejoin: round; }
+.recoil-read { font-family: ui-monospace, monospace; }
 .hud { font-family: ui-monospace, monospace; background: var(--fg); color: #fff; padding: 0.1rem 0.5rem; border-radius: 6px; }
 
 dialog { border: 2px solid var(--primary); border-radius: var(--radius); max-width: min(480px, 92vw); padding: 1.25rem; }
 dialog::backdrop { background: rgb(0 0 0 / 0.55); }
 .error-screen { margin: 2rem auto; max-width: 560px; }
 
-@media (max-width: 760px) {
+/* Drawer trượt từ phải. visibility: hidden khi đóng để link không nhận focus và trình đọc màn hình bỏ qua. */
+@container shell (max-width: 760px) {
   .grid { grid-template-columns: 1fr; }
-  .menu-toggle { display: inline-flex; align-items: center; }
-  .site-header nav { flex-basis: 100%; }
-  .site-header nav[data-open='false'] { display: none; }
+  .menu-toggle { display: inline-flex; align-items: center; margin-left: auto; }
+  .site-header nav {
+    position: absolute; top: 100%; right: 0; z-index: 5; width: min(18rem, 85cqi); height: calc(100vh - 100%);
+    padding: 0.75rem; background: var(--bg); border-left: 1px solid var(--border); box-shadow: -8px 8px 24px rgb(0 0 0 / 0.18);
+    overflow-y: auto; transform: translateX(0); visibility: visible; transition: transform 0.25s ease, visibility 0.25s;
+  }
+  .site-header nav[data-open='false'] { transform: translateX(100%); visibility: hidden; box-shadow: none; }
+  .site-header nav ul { flex-direction: column; }
+  .site-header nav a { width: 100%; }
 }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation: none !important; transition: none !important; scroll-behavior: auto !important; }
