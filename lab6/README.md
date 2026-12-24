@@ -15,6 +15,8 @@ sprint/
   sprint-2  upload presigned + Firebase token (server + client)
   sprint-3  MCP audit tools, Playwright, CI, AGENTS.md
 AI_FAILURE_AUDIT.md
+homework/
+  homework-1..3  xem homework/README.md (checklist + hình)
 ```
 
 Mỗi thư mục tự đứng được: `npm install` rồi `npm run typecheck`. Cấu hình bí mật nằm trong `.env*` (đã gitignore), mẫu ở `.env.example`.
