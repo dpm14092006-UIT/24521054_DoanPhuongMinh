@@ -84,6 +84,30 @@ describe('2. Kiểm lại ảnh đã nằm trên Cloudinary trước khi lưu b�
     }) as unknown as typeof fetch;
     await expect(verifyUploadedImage(`${CLOUD}.png`, broken)).rejects.toMatchObject({ status: 400 });
   });
+
+  it('chặn credentials, đường dẫn không phải image/upload và URL sai trước khi fetch', async () => {
+    const f = fakeFetch(PNG);
+    for (const url of ['not a url', 'https://u:p@res.cloudinary.com/demo/image/upload/a.png', 'https://res.cloudinary.com/demo/raw/upload/a.png']) {
+      await expect(verifyUploadedImage(url, f)).rejects.toMatchObject({ status: 400 });
+    }
+    expect(f).not.toHaveBeenCalled();
+  });
+
+  it('hủy body sau đủ 12 byte và không tải hết file khi Range bị bỏ qua', async () => {
+    const cancel = vi.fn();
+    const body = new ReadableStream<Uint8Array>({ start(c) { c.enqueue(PNG); }, cancel });
+    const f = vi.fn(async () => new Response(body, { status: 200 })) as unknown as typeof fetch;
+    await expect(verifyUploadedImage(`${CLOUD}.png`, f)).resolves.toMatchObject({ mime: 'image/png' });
+    expect(cancel).toHaveBeenCalledOnce();
+  });
+
+  it('hết giờ khi máy chủ gửi headers rồi không gửi body: 400 và hủy stream', async () => {
+    const cancel = vi.fn();
+    const body = new ReadableStream<Uint8Array>({ cancel });
+    const f = vi.fn(async () => new Response(body, { status: 206 })) as unknown as typeof fetch;
+    await expect(verifyUploadedImage(`${CLOUD}.png`, f, 20)).rejects.toMatchObject({ status: 400 });
+    expect(cancel).toHaveBeenCalledOnce();
+  });
 });
 
 function miniApp() {

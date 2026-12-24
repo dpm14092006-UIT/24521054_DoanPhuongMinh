@@ -23,6 +23,7 @@ async function readHead(body: ReadableStream<Uint8Array>, size: number, signal: 
     signal.throwIfAborted();
     while (filled < size) {
       const { done, value } = await Promise.race([reader.read(), aborted]);
+      signal.throwIfAborted();
       if (done) break;
       const take = value.subarray(0, size - filled);
       out.set(take, filled);
