@@ -8,7 +8,7 @@ Slides: 19 (spec) and 30 (code contract). Rubric rows: "Media Social Architectur
 "Signed Media Upload & Backend Security".
 
 ## Checklist và hình (slide 19, 30)
-Chạy trên máy: Firebase và Cloudinary được giả lập, dữ liệu trong bộ nhớ.
+Hình 1 chạy với đăng nhập Google qua Firebase, Firebase Admin, Cloudinary và Pusher thật, MongoDB 8 trong Docker (không phải Atlas). Test tự động vẫn dùng bản giả lập.
 
 - [x] React 19, Stories, post card có `aria-pressed`, upload có thanh tiến độ và thẻ optimistic, console không lỗi
 Hình (chỉ lưu trên máy, không đưa lên GitHub): `screenshots/01-feed-stories-upload.png`
@@ -19,7 +19,7 @@ Hình (chỉ lưu trên máy, không đưa lên GitHub): `screenshots/02-bao-mat
 - [x] typecheck, lint, Vitest, Playwright + axe
 Hình (chỉ lưu trên máy, không đưa lên GitHub): `screenshots/03-typecheck-lint-test-e2e.png`
 
-- [ ] Chưa thử với Atlas, Firebase, Pusher, Cloudinary thật
+- [ ] Chưa thử với Atlas, chưa có link deploy
 - Lỗi đã biết: trên Windows + Node 24.15, `npm test` của server thỉnh thoảng dừng với mã 3221226505 (tiến trình worker của Node crash, không phải test sai). Chạy lại thì qua; chưa tìm ra nguyên nhân.
 
 ## Architecture

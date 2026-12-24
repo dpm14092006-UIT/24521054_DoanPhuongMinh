@@ -38,7 +38,7 @@ GEMINI_API_KEY=
 GEMINI_MODEL=gemini-flash-latest
 ```
 
-Không có Gemini key: API trả `X-AI-Mode: demo`; chữ bắt đầu bằng `[Bản demo, chưa có GEMINI_API_KEY]`, UI có nhãn demo. Đây là HTTP stream thật từ generator demo, không phải kết quả gọi Gemini thật. Không có tài khoản cloud thì chưa thể chứng minh Google login, Cloudinary upload, Pusher realtime hay Sentry hoạt động dưới CSP với dịch vụ thật.
+Không có Gemini key: API trả `X-AI-Mode: demo`; chữ bắt đầu bằng `[Bản demo, chưa có GEMINI_API_KEY]`, UI có nhãn demo. Đây là HTTP stream thật từ generator demo, không phải kết quả gọi Gemini thật. Ngày 25/12/2026 đã chạy stream với Gemini thật (SDK phải dùng API `v1beta`). Chưa thử nên chưa thể chứng minh Google login, Cloudinary upload, Pusher realtime hay Sentry hoạt động dưới CSP với dịch vụ thật.
 
 ## Số đo INP đã ghi nhận
 
@@ -67,7 +67,7 @@ Batching giảm số lần cập nhật ở cả hai lượt. Không khẳng đ�
 | `01-typecheck-lint-test-e2e.png` | typecheck, lint, Vitest, Playwright | cửa sổ terminal |
 | `02-headers-cors.png` | header bảo mật; origin lạ bị 403 | cửa sổ terminal, API chạy thật |
 | `03-mongo-byte-checks.png` | 201 / 200 khi gửi lại / 415 với MongoDB 8 thật | cửa sổ terminal |
-| `04`–`09` | chặn file giả, stream AI demo, viền focus, giao diện tối, INP hai chế độ | `npm run evidence` |
+| `04`–`09` | chặn file giả, stream AI (hình 05 gọi Gemini thật), viền focus, giao diện tối, INP hai chế độ | `npm run evidence` |
 
 `npm run test:integration` cần MongoDB replica set ở `127.0.0.1:57017` (`lab6/bonus/bonus2/compose.yaml`). Trong test này và trong `npm run evidence`, đăng nhập Firebase và phản hồi Cloudinary là giả lập.
 

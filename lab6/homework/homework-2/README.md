@@ -12,7 +12,7 @@ npm run verify          # typecheck + lint + 82 tests + build
 ```
 
 ## Checklist và hình (slide 20, 31)
-MCP server và Chromium chạy thật. Model là kịch bản cố định (chưa có khóa Gemini), câu trả lời duyệt do script đưa vào.
+MCP server và Chromium chạy thật. Test và hình hiện tại dùng model kịch bản cố định.
 
 - [x] `audit_wcag_route` tìm 7 lỗi WCAG trên trang cố tình làm hỏng
 Hình (chỉ lưu trên máy, không đưa lên GitHub): `screenshots/01-ba-tool-scan-audit.png`
@@ -23,4 +23,4 @@ Hình (chỉ lưu trên máy, không đưa lên GitHub): `screenshots/02-duyet-t
 - [x] typecheck, lint, build, Vitest, Playwright
 Hình (chỉ lưu trên máy, không đưa lên GitHub): `screenshots/03-typecheck-lint-test-e2e.png`
 
-- [ ] Chưa chạy agent với Gemini thật
+- [x] Đã chạy với Gemini thật (`gemini-3.5-flash-lite`) ngày 25/12/2026: người dùng tự gõ `y` để duyệt, 7 lỗi WCAG còn 0, dừng sau 5/15 bước

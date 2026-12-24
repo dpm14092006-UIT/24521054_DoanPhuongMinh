@@ -18,7 +18,7 @@ try {
   report = { ...browser, secrets: SecretFindings.parse(scan.structuredContent).findings };
   const apiKey = process.env.GEMINI_API_KEY;
   if (apiKey) {
-    summary = await askGemini(new GoogleGenAI({ apiKey }), client, `Kết quả kiểm tra PR:\n${JSON.stringify(report)}`)
+    summary = await askGemini(new GoogleGenAI({ apiKey, apiVersion: 'v1beta' }), client, `Kết quả kiểm tra PR:\n${JSON.stringify(report)}`)
       .catch((e: Error) => {
         geminiFailed = true;
         return `Không gọi được Gemini (${e.name}). Cần kiểm tra lại trước khi merge.`;

@@ -10,7 +10,7 @@ Triển khai slide 38, dùng dự án Bonus 2 làm nền và chép các file m�
 | MCP-Protocol-Version, Mcp-Method và JSON-RPC khớp nhau | MCP SDK v2, `legacy: reject` | Header thiếu/sai/mismatch trả 400 |
 | Chỉ Streamable HTTP, không SSE legacy/session | `httpClient.ts` pin 2026-07-28 | Hai client độc lập; GET /mcp 405, /sse 404 |
 | Preview container, Playwright a11y, LCP/INP và trace | `Dockerfile.preview`, `runAudit.ts`, tools | Container nginx không đặc quyền, Chromium thật |
-| Gemini qua @google/genai Interactions API và tên tool snake_case | `gemini.ts` | Mock Interactions qua MCP HTTP thật; chưa có key gọi Gemini thật |
+| Gemini qua @google/genai Interactions API và tên tool snake_case | `gemini.ts` | Test dùng mock Interactions qua MCP HTTP; ngày 25/12/2026 đã chạy `npm run review` ở máy với Gemini thật. Chưa chạy bước này trên GitHub Actions |
 | Review Markdown trên PR | `prReview.ts`, workflow ở repo root | Đã chạy bảng sạch/lỗi local; chưa có PR chạy Actions |
 | Fork không nhận secrets; code PR không chạy trong job giữ secrets | job audit/review tách biệt; review checkout code base | Đã rà cấu hình; cần chạy GitHub để có bằng chứng CI |
 | Bot chỉ có công cụ đọc, không merge | HTTP chỉ đăng ký scan/WCAG/vitals; job không có contents:write | tools/list và từ chối propose_a11y_patch |
