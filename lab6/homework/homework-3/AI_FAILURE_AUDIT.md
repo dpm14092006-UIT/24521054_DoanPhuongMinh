@@ -4,7 +4,11 @@ Every entry is a mistake made by an AI assistant (including the one that wrote t
 slide contract that AI tools copy blindly. Each entry has four parts: **AI output**, **How it was caught**,
 **Root cause**, **Fix and verification**. Entries AUD-01 to AUD-10 are dated 2026-12-19.
 
+The commit is the one that brought the fixed code into the repository. These mistakes were fixed before the first commit, so the broken code itself is only in the excerpt, not in git history.
+
 ## AUD-01 — CI pinned to Node 20
+
+Commit: `c7acd1d, 7710b1c`
 
 - **AI output:** The slide 32 contract (and AI tools that reproduce it) uses `actions/setup-node@v4` with `node-version: 20`.
 - **How it was caught:** `npm view firebase-admin engines` → `>=22`; Vitest 5 → `^22.12.0 || ^24 || >=26`; jsdom 31 → `^22.22.2 || …`.
@@ -15,6 +19,8 @@ slide contract that AI tools copy blindly. Each entry has four parts: **AI outpu
 
 ## AUD-02 — "Mongoose 8" from the rubric shipped a critical driver vulnerability
 
+Commit: `7710b1c`
+
 - **AI output:** `npm i mongoose@^8` to match "Mongoose 8 schema" in the slide 33 rubric.
 - **How it was caught:** `npm audit` → 2 critical advisories in the bundled `mongodb` driver
   (GHSA-qmhq-mh7j-xr7c SRV redirect, GHSA-77w5-j825-v4qm reply leak, GHSA-c5cf-gf4q-92vj OIDC token leak). The fix is only in
@@ -24,6 +30,8 @@ slide contract that AI tools copy blindly. Each entry has four parts: **AI outpu
   The deprecated `{ new: true }` option was replaced with `{ returnDocument: 'after' }` (caught by `@typescript-eslint/no-deprecated`).
 
 ## AUD-03 — Contract `observability.ts` initialises Sentry unconditionally and mislabels CLS
+
+Commit: `1c02a34`
 
 - **AI output:** Slide 32 calls `Sentry.init()` at import time with `dsn: import.meta.env.VITE_SENTRY_DSN`, hard-codes
   `tracePropagationTargets` to `api.s3t-lab6.uit.edu.vn`, and records every vital with unit `'millisecond'`.
@@ -36,12 +44,16 @@ slide contract that AI tools copy blindly. Each entry has four parts: **AI outpu
 
 ## AUD-04 — Hallucinated Sentry option
 
+Commit: `1c02a34`
+
 - **AI output:** `Sentry.init({ …, sendDefaultPii: false })`.
 - **How it was caught:** `tsc -b` → TS2353 `'sendDefaultPii' does not exist in type 'BrowserOptions'` for `@sentry/react` 11.
 - **Root cause:** Option name remembered from older SDK versions.
 - **Fix and verification:** Removed (no PII is sent by default). Typecheck passes.
 
 ## AUD-05 — Deprecated Vite bundling options
+
+Commit: `1c02a34`
 
 - **AI output:** `build.rollupOptions.output.manualChunks` to split Firebase/Sentry/Pusher.
 - **How it was caught:** `@typescript-eslint/no-deprecated` on `vite.config.ts`: Vite 8 builds with Rolldown and replaces these options.
@@ -51,6 +63,8 @@ slide contract that AI tools copy blindly. Each entry has four parts: **AI outpu
 
 ## AUD-06 — ESLint 10 vs eslint-plugin-jsx-a11y
 
+Commit: `1c02a34`
+
 - **AI output:** Installing ESLint 10 together with `eslint-plugin-jsx-a11y`.
 - **How it was caught:** `npm i` → `ERESOLVE`: jsx-a11y 6.10 peers on ESLint ≤ 9.
 - **Root cause:** Picking "latest" for every package without checking peers.
@@ -59,12 +73,16 @@ slide contract that AI tools copy blindly. Each entry has four parts: **AI outpu
 
 ## AUD-07 — Duplicate accessible name on the standings table
 
+Commit: `bf441c3`
+
 - **AI output:** `<section aria-labelledby="standings-title">` wrapping `<div role="region" aria-labelledby="standings-title">`.
 - **How it was caught:** A Testing Library query for the region found two matches; axe's `landmark-unique` would flag it.
 - **Root cause:** Reusing one label id for two landmarks.
 - **Fix and verification:** The scroll container is now `aria-label="League table, scrollable"`. Component test and the axe E2E pass.
 
 ## AUD-08 — Layout shift (CLS 0.179) on desktop
+
+Commit: `bf441c3`
 
 - **AI output:** A 70vh skeleton that is replaced by the dashboard after the first fetch.
 - **How it was caught:** Lighthouse 13.9 desktop: Performance 92, CLS 0.179, culprit `main#main`.
@@ -75,12 +93,16 @@ slide contract that AI tools copy blindly. Each entry has four parts: **AI outpu
 
 ## AUD-09 — Deprecated React and Zod APIs
 
+Commit: `1c02a34, bf441c3`
+
 - **AI output:** `FormEvent<HTMLFormElement>` (React) and `{ message: '…' }` in Zod refinements.
 - **How it was caught:** `@typescript-eslint/no-deprecated` in `strictTypeChecked`.
 - **Root cause:** `@types/react` 19.3 deprecates `FormEvent` (use `SubmitEvent`); Zod 4 renamed `message` to `error`.
 - **Fix and verification:** Updated; lint clean.
 
 ## AUD-10 — Streak kept as a counter (design trap)
+
+Commit: `7710b1c`
 
 - **AI output:** A common AI suggestion is `$inc: { losingStreak: 1 }` on each defeat and reset on a draw.
 - **How it was caught:** Streak-edge tests: a late result entered out of order, a corrected score (draw → defeat) and a deleted
@@ -100,6 +122,8 @@ slide contract that AI tools copy blindly. Each entry has four parts: **AI outpu
   CI uses `npx playwright install --with-deps chromium`.
 
 ## HW3-11 — Concurrent summary reads during a match change
+
+Commit: `c557f7f`
 
 - Lab 6 import verification, 2026-12-19.
 - A store read could finish after a match-change event invalidated the cache, then cache the older snapshot.
