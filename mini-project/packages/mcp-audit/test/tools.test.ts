@@ -1,5 +1,5 @@
 import { Client } from '@modelcontextprotocol/client';
-import { mkdtemp, mkdir, readdir, writeFile } from 'node:fs/promises';
+import { mkdtemp, mkdir, readdir, readFile, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { beforeAll, describe, expect, it } from 'vitest';
@@ -54,11 +54,21 @@ describe('propose_a11y_patch', () => {
   it('chỉ ghi đề xuất vào .patches/, không sửa mã nguồn', async () => {
     const root = await mkdtemp(path.join(tmpdir(), 's3t-patch-'));
     await mkdir(path.join(root, 'apps/web/src'), { recursive: true });
-    await writeFile(path.join(root, ok.file), 'export const App = () => null;\n');
+    await writeFile(path.join(root, ok.file), 'export const App = ({ x }) => <img src={x}>;\n');
     const r = await writePatchProposal(root, ok);
     expect(r.applied).toBe(false);
     expect(r.patchFile).toMatch(/^\.patches\/image-alt-/);
     expect(await readdir(path.join(root, '.patches'))).toHaveLength(1);
+    expect(r.diff).toContain('@@ -1,1 +1,1 @@');
+    expect(r.diff).toContain('+export const App = ({ x }) => <img src={x} alt="">;');
+    expect(await readFile(path.join(root, ok.file), 'utf8')).not.toContain('alt=""');
+  });
+  it('đoạn cần sửa không có trong file thì báo lỗi, không ghi gì', async () => {
+    const root = await mkdtemp(path.join(tmpdir(), 's3t-patch-'));
+    await mkdir(path.join(root, 'apps/web/src'), { recursive: true });
+    await writeFile(path.join(root, ok.file), 'export const App = () => null;\n');
+    await expect(writePatchProposal(root, ok)).rejects.toThrow(/đúng 1 lần/);
+    await expect(readdir(path.join(root, '.patches'))).rejects.toThrow();
   });
 });
 

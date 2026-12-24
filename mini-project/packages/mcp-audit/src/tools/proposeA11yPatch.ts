@@ -1,6 +1,6 @@
 import type { McpServer } from '@modelcontextprotocol/server';
 import { randomUUID } from 'node:crypto';
-import { access, mkdir, writeFile } from 'node:fs/promises';
+import { mkdir, readFile, writeFile } from 'node:fs/promises';
 import path from 'node:path';
 import { z } from 'zod';
 import { PROJECT_ROOT, resolveInside, toolError, toolOk } from '../shared';
@@ -17,16 +17,43 @@ export const PatchInput = z.object({
   reason: z.string().min(10).max(500),
 });
 
-const Output = z.object({ patchFile: z.string(), applied: z.literal(false) });
+const Output = z.object({ patchFile: z.string(), diff: z.string(), applied: z.literal(false) });
+
+/** Unified diff cho đúng một chỗ thay thế (đủ để người duyệt đọc hoặc `git apply`). */
+export function unifiedDiff(file: string, source: string, find: string, replace: string): string {
+  const start = source.indexOf(find);
+  const lineStart = source.lastIndexOf('\n', start - 1) + 1;
+  const nextBreak = source.indexOf('\n', start + find.length - 1);
+  const lineEnd = nextBreak === -1 ? source.length : nextBreak + 1;
+  const before = source.slice(lineStart, lineEnd);
+  const after = before.slice(0, start - lineStart) + replace + before.slice(start - lineStart + find.length);
+  const lines = (s: string) => (s === '' ? [] : s.replace(/\n$/, '').split('\n'));
+  const removed = lines(before);
+  const added = lines(after);
+  const line = source.slice(0, lineStart).split('\n').length;
+  return [
+    `--- a/${file}`,
+    `+++ b/${file}`,
+    `@@ -${line},${removed.length} +${line},${added.length} @@`,
+    ...removed.map((l) => `-${l}`),
+    ...added.map((l) => `+${l}`),
+    '',
+  ].join('\n');
+}
 
 export async function writePatchProposal(root: string, input: z.infer<typeof PatchInput>) {
   const target = resolveInside(root, input.file);
-  await access(target); // file đích phải tồn tại
+  const source = (await readFile(target, 'utf8')).replace(/\r\n/g, '\n');
+  // Đề xuất phải khớp đúng một chỗ trong file, nếu không người duyệt không biết sửa ở đâu.
+  const matches = source.split(input.find).length - 1;
+  if (matches !== 1) throw new Error(`Đoạn cần sửa phải xuất hiện đúng 1 lần trong ${input.file}, hiện có ${matches}`);
+  const diff = unifiedDiff(input.file, source, input.find, input.replace);
   const dir = resolveInside(root, '.patches');
   await mkdir(dir, { recursive: true });
   const patchFile = path.join(dir, `${input.ruleId}-${randomUUID().slice(0, 8)}.json`);
-  await writeFile(patchFile, JSON.stringify({ ...input, createdAt: new Date().toISOString() }, null, 2), { flag: 'wx' });
-  return Output.parse({ patchFile: path.relative(root, patchFile), applied: false });
+  await writeFile(patchFile, JSON.stringify({ ...input, diff, createdAt: new Date().toISOString() }, null, 2), { flag: 'wx' });
+  // Luôn trả đường dẫn dạng POSIX để kết quả giống nhau trên Windows và Linux.
+  return Output.parse({ patchFile: path.relative(root, patchFile).split(path.sep).join('/'), diff, applied: false });
 }
 
 export function registerPatchTool(server: McpServer) {
