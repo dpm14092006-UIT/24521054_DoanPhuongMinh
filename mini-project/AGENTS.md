@@ -55,7 +55,7 @@ HTTP transport (`npm run http -w packages/mcp-audit`): chỉ bind `127.0.0.1:878
 ## 5. QA agent (`packages/mcp-audit/src/agent/qaAgent.ts`)
 
 - `ToolLoopAgent` với `stopWhen: isStepCount(15)`: tối đa 15 bước, không chạy vô hạn.
-- `toolApproval: { propose_a11y_patch: { type: 'user-approval' } }`: lệnh ghi dừng lại thành `tool-approval-request`, chưa ghi gì cho tới khi người dùng duyệt.
+- `toolApproval: { propose_a11y_patch: 'user-approval' }`: lệnh ghi dừng lại thành `tool-approval-request`, chưa ghi gì cho tới khi người dùng duyệt.
 - Đầu vào sai schema → `tool-error`, không ghi file.
 - Chạy với model thật cần `QA_MODEL` và `AI_GATEWAY_API_KEY` (xem `packages/mcp-audit/.env.example`). Test dùng `MockLanguageModelV4`, không gọi mạng.
 

@@ -20,6 +20,6 @@ export function createQaAgent(model: LanguageModel, tools: ToolSet) {
     instructions: QA_INSTRUCTIONS,
     tools,
     stopWhen: isStepCount(MAX_STEPS),
-    toolApproval: { propose_a11y_patch: { type: 'user-approval', reason: 'Ghi file đề xuất vào .patches/ cần người duyệt' } },
+    toolApproval: { propose_a11y_patch: 'user-approval' },
   });
 }
