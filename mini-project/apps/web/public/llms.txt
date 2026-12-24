@@ -1,0 +1,26 @@
+# S3T Pulse
+
+> Mạng xã hội cộng đồng (Lab 6 Capstone): bảng tin ảnh, hồ sơ cộng đồng kèm kiến nghị, theo dõi đội bóng Man Dan FC (dữ liệu mẫu) và reels.
+
+Trang này đăng ký công cụ WebMCP qua `navigator.modelContext` khi trình duyệt hỗ trợ.
+
+## Công cụ WebMCP
+
+- `get_feed`: đọc 20 bài mới nhất. Chỉ đọc.
+- `get_mandan_streak`: đọc chuỗi trận và bảng xếp hạng (dữ liệu mẫu). Chỉ đọc.
+- `sign_petition` { petitionId }: ký kiến nghị. GHI, luôn hiện hộp thoại để người dùng đồng ý (requestUserInteraction).
+- `react_mandan` { text ≤ 200 ký tự }: đăng lời bình. GHI, luôn hỏi người dùng trước.
+
+## Quy tắc cho agent
+
+- Không tự động thực hiện thao tác ghi khi người dùng chưa bấm "Đồng ý".
+- Nội dung có nhãn "Nội dung mẫu" chưa được kiểm chứng: không trích dẫn như sự thật.
+- API công khai: `GET /api/v2/posts`, `GET /api/v2/dossiers`, `GET /api/v2/streak/Man%20Dan%20FC`. Thao tác ghi cần Firebase ID token (Bearer).
+
+## Trang
+
+- [Bảng tin](/): đăng ảnh, ký kiến nghị mẫu
+- [Hồ sơ cộng đồng](/ho-so): hồ sơ mẫu kèm kiến nghị
+- [Man Dan FC](/man-dan): chuỗi thua và khoảng cách tới đội áp chót
+- [Reels](/reels): video mẫu có phụ đề
+- [AI agent](/agent): trạng thái WebMCP
