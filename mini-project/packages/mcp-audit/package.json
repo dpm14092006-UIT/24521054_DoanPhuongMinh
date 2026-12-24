@@ -1,0 +1,30 @@
+{
+  "name": "@s3t/mcp-audit",
+  "private": true,
+  "version": "2.0.0",
+  "type": "module",
+  "bin": {
+    "s3t-mcp-audit": "./src/index.ts"
+  },
+  "scripts": {
+    "start": "tsx src/index.ts",
+    "http": "tsx src/http.ts",
+    "agent": "tsx src/agent/runAgent.ts",
+    "typecheck": "tsc -p tsconfig.json",
+    "scan": "tsx src/ciScan.ts",
+    "check:stdio": "tsx src/checkStdio.ts"
+  },
+  "devDependencies": {
+    "tsx": "^4.23.16"
+  },
+  "dependencies": {
+    "@axe-core/playwright": "^4.14.1",
+    "@modelcontextprotocol/client": "^2.6.0",
+    "@modelcontextprotocol/node": "^2.1.3",
+    "@modelcontextprotocol/server": "^2.6.0",
+    "ai": "^7.1.20",
+    "playwright": "^1.66.1",
+    "web-vitals": "^5.3.0",
+    "zod": "^4.6.7"
+  }
+}
