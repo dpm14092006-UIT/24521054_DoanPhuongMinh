@@ -3,6 +3,13 @@ import { type Post, PostSchema } from '../types/post';
 import { auth } from './firebase';
 
 export class NetworkError extends Error {}
+export class AccountChangedError extends Error {}
+
+function draftOwner(uid: string) {
+  const user = auth?.currentUser;
+  if (!user || user.uid !== uid) throw new AccountChangedError('Tài khoản đã thay đổi; bản nháp vẫn được giữ cho chủ sở hữu');
+  return user;
+}
 
 async function request(path: string, init: RequestInit = {}): Promise<unknown> {
   const res = await fetch(path, init).catch((e: unknown) => {
@@ -13,10 +20,11 @@ async function request(path: string, init: RequestInit = {}): Promise<unknown> {
   return res.json();
 }
 
-async function authedPost(path: string, body: unknown): Promise<unknown> {
-  const token = await auth?.currentUser?.getIdToken().catch((e: { code?: string }) => {
+async function authedPost(path: string, body: unknown, uid: string): Promise<unknown> {
+  const token = await draftOwner(uid).getIdToken().catch((e: { code?: string }) => {
     throw e.code === 'auth/network-request-failed' ? new NetworkError('Mất kết nối mạng') : e;
   });
+  draftOwner(uid); // token vừa nhận vẫn phải thuộc tài khoản đang xử lý bản nháp
   if (!token) throw new Error('Bạn cần đăng nhập trước');
   return request(path, {
     method: 'POST',
@@ -29,8 +37,8 @@ export async function fetchPosts(signal: AbortSignal): Promise<Post[]> {
   return z.array(PostSchema).parse(await request('/api/v2/posts', { signal }));
 }
 
-export async function createPost(body: { caption: string; mediaUrl: string; clientRequestId: string }) {
-  return PostSchema.parse(await authedPost('/api/v2/posts', body));
+export async function createPost(body: { caption: string; mediaUrl: string; clientRequestId: string }, uid: string) {
+  return PostSchema.parse(await authedPost('/api/v2/posts', body, uid));
 }
 
 const SignSchema = z.object({
@@ -38,8 +46,9 @@ const SignSchema = z.object({
   fields: z.record(z.string(), z.union([z.string(), z.number()])),
 });
 
-export async function uploadImage(file: File, onProgress: (percent: number) => void): Promise<string> {
-  const signed = SignSchema.parse(await authedPost('/api/v2/media/sign', { mimeType: file.type, size: file.size }));
+export async function uploadImage(file: File, onProgress: (percent: number) => void, uid: string): Promise<string> {
+  const signed = SignSchema.parse(await authedPost('/api/v2/media/sign', { mimeType: file.type, size: file.size }, uid));
+  draftOwner(uid); // không dùng chữ ký cũ để tải ảnh sau khi đổi tài khoản
   const form = new FormData();
   for (const [key, value] of Object.entries(signed.fields)) form.append(key, String(value));
   form.append('file', file);
@@ -71,6 +80,6 @@ export interface Draft {
 }
 
 export async function submitDraft(draft: Draft, onProgress: (percent: number) => void = () => {}): Promise<Post> {
-  const mediaUrl = await uploadImage(draft.file, onProgress);
-  return createPost({ caption: draft.caption, mediaUrl, clientRequestId: draft.clientRequestId });
+  const mediaUrl = await uploadImage(draft.file, onProgress, draft.uid);
+  return createPost({ caption: draft.caption, mediaUrl, clientRequestId: draft.clientRequestId }, draft.uid);
 }

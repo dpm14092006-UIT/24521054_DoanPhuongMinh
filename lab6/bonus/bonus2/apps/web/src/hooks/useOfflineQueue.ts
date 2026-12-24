@@ -1,17 +1,19 @@
 import type { User } from 'firebase/auth';
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { type Draft, NetworkError, submitDraft } from '../lib/api';
+import { type Draft, AccountChangedError, NetworkError, submitDraft } from '../lib/api';
 import { deleteDraft, listDrafts, saveDraft } from '../lib/offlineQueue';
 import type { FeedPost } from '../types/post';
+import { auth } from '../lib/firebase';
 
 export function useOfflineQueue(user: User | null, upsert: (post: FeedPost) => void) {
   const uid = user?.uid;
   const [queued, setQueued] = useState<FeedPost[]>([]);
   const urls = useRef(new Map<string, string>());
-  const busy = useRef(false);
+  const busy = useRef(new Set<string>());
 
   const refresh = useCallback(async () => {
     const drafts = uid ? await listDrafts(uid) : [];
+    if ((auth?.currentUser?.uid ?? null) !== (uid ?? null)) return;
     const alive = new Set(drafts.map((d) => d.clientRequestId));
     for (const [id, url] of urls.current) {
       if (!alive.has(id)) {
@@ -30,20 +32,21 @@ export function useOfflineQueue(user: User | null, upsert: (post: FeedPost) => v
   }, [uid]);
 
   const flush = useCallback(async () => {
-    if (!uid || busy.current) return;
-    busy.current = true;
+    if (!uid || busy.current.has(uid)) return;
+    busy.current.add(uid);
     try {
       for (const draft of await listDrafts(uid)) {
+        if (auth?.currentUser?.uid !== uid) break;
         try {
           upsert(await submitDraft(draft));
           await deleteDraft(draft.clientRequestId);
         } catch (err) {
-          if (err instanceof NetworkError) break;
+          if (err instanceof NetworkError || err instanceof AccountChangedError) break;
           await saveDraft({ ...draft, error: err instanceof Error ? err.message : 'Lỗi không rõ' });
         }
       }
     } finally {
-      busy.current = false;
+      busy.current.delete(uid);
       await refresh();
     }
   }, [uid, upsert, refresh]);

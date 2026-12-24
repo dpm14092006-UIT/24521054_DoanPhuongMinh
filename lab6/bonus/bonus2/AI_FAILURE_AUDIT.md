@@ -51,3 +51,12 @@ Ba mục dưới là lỗi thật gặp khi dựng dự án này cùng Claude. H
 - **Nguyên nhân:** chưa đối chiếu cổng, cwd và API cục bộ trước khi chạy.
 - **Cách sửa đã kiểm chứng:** chạy Bonus 2 ở 4273/4274; stage từ repo root; dùng describe mặc định tuần tự và chờ commandSucceeded aggregate của MongoDB với monitorCommands. Sáu test tích hợp thật đã qua, typecheck và lint sạch.
 - **Commit:** `5087bef` (kiểm tra tích hợp); sửa cwd và cổng ở lệnh chạy, không đổi production code.
+
+## Kiểm tra bổ sung: bản nháp bị gửi sau khi đổi tài khoản (24/12/2026)
+- **Prompt:** kiểm tra và hoàn thiện Bonus 1–4, giữ commit từng bước.
+- **Output sai:** flush nạp drafts của UID A, nhưng `authedPost` đọc `auth.currentUser` mới ở từng request. Đổi sang B giữa các await có thể dùng token B cho bản nháp A.
+- **Nguyên nhân:** quyền sở hữu bản nháp không được ràng buộc xuyên suốt sign/upload/post; cleanup effect không hủy vòng flush cũ.
+- **Sửa:** bắt buộc draft.uid ở mỗi request, giữ đối tượng user khi lấy token, kiểm lại sau await và trước upload; flush dừng khi UID thay đổi và không xóa bản nháp cũ. Busy được tách theo UID để tài khoản mới không bị khóa bởi vòng cũ.
+- **Kiểm chứng:** 4 unit regression cho đổi tài khoản trước sign, trong lúc lấy token, sau upload và luồng đúng; browser đổi u1→u2 giữa flush rồi quay lại u1 gửi đúng 1 bài đã qua ở Bonus 3. Pipeline từng package được chạy trước khi hoàn tất bài.
+- **Commit:** hash của commit `fix(lab6-bonus): bind offline draft submissions to their original account` được ghi ở commit tài liệu kế tiếp.
+- **Sai sót thao tác đã sửa:** lần copy unit fixture dùng đường dẫn tương đối từ cwd bonus3 nên không tìm thấy; đổi sang đường dẫn tuyệt đối, không có file nào bị ghi nhầm.

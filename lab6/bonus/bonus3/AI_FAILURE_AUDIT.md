@@ -109,3 +109,11 @@ Ba mục dưới là lỗi thật gặp khi dựng dự án này cùng Claude. H
 - **Sửa:** kiểm tra câu trả lời sau đủ năm lượt công cụ, chỉ trả review có nội dung. Nếu vẫn yêu cầu gọi công cụ hoặc không có review text thì ném GeminiReviewError để prReview đặt check lỗi.
 - **Kiểm chứng:** test Interactions giả lập xác nhận câu trả lời sau lượt năm được nhận, lượt công cụ thứ sáu không chạy, output thiếu/rỗng/chỉ khoảng trắng đều bị từ chối. Không tuyên bố Gemini thật đã chạy khi chưa có key.
 - **Commit:** `fix(lab6-bonus-3): reject incomplete Gemini reviews at the tool budget boundary` (hash được ghi ở bản tổng kết tiếp theo).
+
+## Kiểm tra bổ sung: bản nháp bị gửi sau khi đổi tài khoản (24/12/2026)
+- **Prompt:** kiểm tra và hoàn thiện Bonus 1–4, giữ commit từng bước.
+- **Output sai:** flush nạp drafts của UID A, nhưng `authedPost` đọc `auth.currentUser` mới ở từng request. Đổi sang B giữa các await có thể dùng token B cho bản nháp A.
+- **Nguyên nhân:** quyền sở hữu bản nháp không được ràng buộc xuyên suốt sign/upload/post; cleanup effect không hủy vòng flush cũ.
+- **Sửa:** bắt buộc draft.uid ở mỗi request, giữ đối tượng user khi lấy token, kiểm lại sau await và trước upload; flush dừng khi UID thay đổi và không xóa bản nháp cũ. Busy được tách theo UID để tài khoản mới không bị khóa bởi vòng cũ.
+- **Kiểm chứng:** 4 unit regression cho đổi tài khoản trước sign, trong lúc lấy token, sau upload và luồng đúng; browser đổi u1→u2 giữa flush rồi quay lại u1 gửi đúng 1 bài đã qua ở Bonus 3. Pipeline từng package được chạy trước khi hoàn tất bài.
+- **Commit:** hash của commit `fix(lab6-bonus): bind offline draft submissions to their original account` được ghi ở commit tài liệu kế tiếp.
