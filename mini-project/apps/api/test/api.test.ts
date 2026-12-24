@@ -63,6 +63,15 @@ describe('Bearer guard trả 401', () => {
     expect((await request(app).post('/api/v2/posts').set('Authorization', 'Bearer not-a-valid-token').send({})).status).toBe(401));
 });
 
+it('token thử mang tên tiếng Việt đã mã hoá được nhận và giải mã đúng', async () => {
+  const res = await request(app)
+    .post('/api/v2/posts')
+    .set('Authorization', `Bearer stub:sv-uit-01:${encodeURIComponent('Sinh viên thử')}`)
+    .send({ caption: 'Tên có dấu', mediaUrl: img('dau.jpg'), track: 'B', clientRequestId: randomUUID() });
+  expect(res.status).toBe(201);
+  expect(res.body.username).toBe('Sinh viên thử');
+});
+
 describe('Ký upload Cloudinary (không đi qua RAM server)', () => {
   it('trả chữ ký đúng thuật toán Cloudinary và KHÔNG lộ secret', async () => {
     const res = await request(app).post('/api/v2/media/sign').set(auth()).send({ mimeType: 'image/jpeg', size: 200_000 });

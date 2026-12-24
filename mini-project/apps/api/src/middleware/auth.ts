@@ -8,7 +8,7 @@ export interface AuthUser {
 /** Hàm xác thực ID token. Production dùng Firebase Admin; test và chạy thử dùng bản giả. */
 export type TokenVerifier = (idToken: string) => Promise<AuthUser>;
 
-const BearerHeader = z.string().regex(/^Bearer [A-Za-z0-9._:-]{10,4096}$/);
+const BearerHeader = z.string().regex(/^Bearer [A-Za-z0-9._:%-]{10,4096}$/);
 
 /** Guard cho mọi route ghi dữ liệu: thiếu, sai định dạng hay token hỏng đều trả 401. */
 export function requireAuth(verify: TokenVerifier): RequestHandler {
@@ -49,7 +49,7 @@ export async function firebaseVerifier(cfg: { projectId: string; clientEmail: st
  * Token dạng `stub:<uid>:<tên>`; mọi chuỗi khác đều bị từ chối như token hỏng.
  */
 export const stubVerifier: TokenVerifier = async (token) => {
-  const m = /^stub:([a-z0-9-]{3,40}):(.{1,40})$/i.exec(token);
+  const m = /^stub:([a-z0-9-]{3,40}):(.{1,200})$/i.exec(token);
   if (!m?.[1] || !m[2]) throw new Error('invalid stub token');
   return { uid: m[1], name: decodeURIComponent(m[2]) };
 };

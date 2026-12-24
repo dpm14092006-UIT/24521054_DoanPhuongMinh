@@ -87,7 +87,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const getToken = useCallback(async () => {
     if (env.VITE_AUTH_MODE === 'stub') {
       if (!sessionStorage.getItem(STUB_KEY)) throw new Error('Bạn cần đăng nhập trước.');
-      return `stub:${STUB_USER.uid}:${STUB_USER.name}`;
+      // Header HTTP chỉ nhận ISO-8859-1, nên tên tiếng Việt phải mã hoá (server giải mã lại).
+      return `stub:${STUB_USER.uid}:${encodeURIComponent(STUB_USER.name)}`;
     }
     const { instance } = await firebaseAuth();
     if (!instance.currentUser) throw new Error('Bạn cần đăng nhập trước.');
