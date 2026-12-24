@@ -1,7 +1,8 @@
 import type { AddressInfo } from 'node:net';
 import type { Server } from 'node:http';
+import type { Client } from '@modelcontextprotocol/client';
 import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest';
-import { askGemini } from '../src/gemini';
+import { askGemini, GeminiReviewError } from '../src/gemini';
 import { ALLOWED_ORIGIN, startHttpServer } from '../src/http';
 import { connectHttp } from '../src/httpClient';
 import { hasProblem, toMarkdown } from '../src/report';
@@ -75,6 +76,48 @@ it('Gemini gọi công cụ MCP rồi trả lời; công cụ lạ bị chặn',
   expect(second.input[0].result).toContain('findings');
   expect(second.input[1].result).toBe('Công cụ không được phép');
   await client.close();
+});
+
+describe('Gemini completion boundary (Interactions giả lập)', () => {
+  function scriptedClient() {
+    const callTool = vi.fn().mockResolvedValue({ content: [{ type: 'text', text: '{"findings":[]}' }] });
+    return {
+      client: { listTools: vi.fn().mockResolvedValue({ tools: [] }), callTool } as unknown as Client,
+      callTool,
+    };
+  }
+  const toolTurn = (round: number) => ({ id: `i${round}`, steps: [
+    { type: 'function_call', id: `c${round}`, name: 'scan_env_secrets', arguments: {} },
+  ] });
+
+  it('accepts the completed review returned after the fifth permitted tool round', async () => {
+    const { client, callTool } = scriptedClient();
+    let round = 0;
+    const create = vi.fn().mockImplementation(async () => round < 5
+      ? toolTurn(++round)
+      : { id: 'done', steps: [], output_text: 'Đã kiểm tra đủ kết quả.' });
+    expect(await askGemini({ interactions: { create } } as never, client, 'review')).toBe('Đã kiểm tra đủ kết quả.');
+    expect(create).toHaveBeenCalledTimes(6);
+    expect(callTool).toHaveBeenCalledTimes(5);
+  });
+
+  it('rejects budget exhaustion without executing a sixth tool round', async () => {
+    const { client, callTool } = scriptedClient();
+    let round = 0;
+    const create = vi.fn().mockImplementation(async () => toolTurn(++round));
+    await expect(askGemini({ interactions: { create } } as never, client, 'review')).rejects.toThrow(GeminiReviewError);
+    expect(create).toHaveBeenCalledTimes(6);
+    expect(callTool).toHaveBeenCalledTimes(5);
+  });
+
+  for (const output_text of [undefined, '', '   ']) {
+    it(`rejects a response without review text (${JSON.stringify(output_text)})`, async () => {
+      const { client, callTool } = scriptedClient();
+      const create = vi.fn().mockResolvedValue({ id: 'empty', steps: [], output_text });
+      await expect(askGemini({ interactions: { create } } as never, client, 'review')).rejects.toThrow('chưa trả về nội dung review');
+      expect(callTool).not.toHaveBeenCalled();
+    });
+  }
 });
 
 describe('báo cáo', () => {
