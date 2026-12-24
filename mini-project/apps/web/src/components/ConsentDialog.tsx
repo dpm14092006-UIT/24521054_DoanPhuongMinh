@@ -26,6 +26,7 @@ export function ConsentProvider({ children }: { children: ReactNode }) {
     });
   }, []);
 
+  // onClose cũng gọi finish: trình duyệt có thể đóng dialog mà không qua nút nào.
   const finish = (ok: boolean) => {
     resolverRef.current?.(ok);
     resolverRef.current = null;
@@ -36,7 +37,7 @@ export function ConsentProvider({ children }: { children: ReactNode }) {
   return (
     <ConsentContext value={value}>
       {children}
-      <dialog ref={dialogRef} aria-labelledby="consent-title" aria-describedby="consent-detail" onCancel={() => finish(false)}>
+      <dialog ref={dialogRef} aria-labelledby="consent-title" aria-describedby="consent-detail" onCancel={() => finish(false)} onClose={() => finish(false)}>
         <h2 id="consent-title">{req?.title ?? 'Xác nhận'}</h2>
         <p id="consent-detail">{req?.detail}</p>
         <p className="muted">Yêu cầu này đến từ một AI agent trên trang. Chỉ đồng ý nếu chính bạn muốn làm việc này.</p>

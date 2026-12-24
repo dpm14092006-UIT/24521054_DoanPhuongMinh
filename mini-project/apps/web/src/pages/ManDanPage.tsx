@@ -1,4 +1,4 @@
-import { StreakSchema, currentLosingStreak, deltaToSecondFromBottom, rankTable, type Streak } from '@s3t/contracts';
+import { ReactionResultSchema, StreakSchema, currentLosingStreak, deltaToSecondFromBottom, rankTable, type Streak } from '@s3t/contracts';
 import { useEffect, useId, useState, type FormEvent } from 'react';
 import { z } from 'zod';
 import { useAuthActions, useAuthState } from '../auth/AuthProvider';
@@ -51,7 +51,7 @@ export default function ManDanPage() {
       return;
     }
     try {
-      await apiFetch(`/streak/${encodeURIComponent(TEAM)}/reactions`, z.unknown(), {
+      await apiFetch(`/streak/${encodeURIComponent(TEAM)}/reactions`, ReactionResultSchema, {
         method: 'POST',
         token: await getToken(),
         body: { text: parsed.data, clientRequestId: crypto.randomUUID() },

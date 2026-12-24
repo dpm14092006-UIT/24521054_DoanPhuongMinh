@@ -1,4 +1,4 @@
-import { PetitionSchema, PostListSchema, StreakSchema } from '@s3t/contracts';
+import { PetitionSchema, PostListSchema, ReactionResultSchema, StreakSchema } from '@s3t/contracts';
 import { z } from 'zod';
 import { apiFetch } from '../lib/api';
 import { getModelContext, type WebMcpTool } from './types';
@@ -62,7 +62,7 @@ export function buildWebMcpTools(deps: WebMcpDeps): WebMcpTool[] {
           deps.askConsent({ title: 'AI agent muốn đăng lời bình', detail: `Nội dung: "${input.text}"` }),
         );
         if (!ok) return text({ status: 'denied', message: 'Người dùng đã từ chối.' });
-        await apiFetch(`/streak/${encodeURIComponent('Man Dan FC')}/reactions`, z.unknown(), {
+        await apiFetch(`/streak/${encodeURIComponent('Man Dan FC')}/reactions`, ReactionResultSchema, {
           method: 'POST',
           token: await deps.getToken(),
           body: { text: input.text, clientRequestId: crypto.randomUUID() },

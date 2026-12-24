@@ -100,12 +100,16 @@ export const TableRowSchema = z.object({
 });
 export type TableRow = z.infer<typeof TableRowSchema>;
 
+export const ReactionSchema = z.object({ _id: z.string(), author: z.string(), text: z.string().max(200), createdAt: z.iso.datetime() });
+/** Gửi lại cùng clientRequestId thì server trả { duplicate: true }. */
+export const ReactionResultSchema = z.union([ReactionSchema, z.object({ duplicate: z.literal(true) })]);
+
 export const StreakSchema = z.object({
   team: z.string(),
   isSample: z.boolean(),
   matches: z.array(MatchSchema),
   table: z.array(TableRowSchema).min(2),
-  reactions: z.array(z.object({ _id: z.string(), author: z.string(), text: z.string().max(200), createdAt: z.iso.datetime() })),
+  reactions: z.array(ReactionSchema),
 });
 export type Streak = z.infer<typeof StreakSchema>;
 
