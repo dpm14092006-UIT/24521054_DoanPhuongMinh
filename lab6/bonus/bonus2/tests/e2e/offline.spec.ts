@@ -80,20 +80,12 @@ const drafts = (page: Page) =>
 
 const feed = (page: Page) => page.getByRole('region', { name: 'Bảng tin' }).getByRole('article');
 
-// SHOTS=1 thì lưu ảnh vào screenshots/, kèm một khung ghi chú nói rõ ảnh được tạo thế nào.
-async function shot(page: Page, name: string, note: string) {
+// SHOTS=1 thì chụp đúng màn hình app đang hiển thị, không chèn thêm chữ.
+async function shot(page: Page, name: string) {
   if (!process.env.SHOTS) return;
-  await page.evaluate((text) => {
-    const box = document.createElement('pre');
-    box.id = 'shot-note';
-    box.textContent = text;
-    box.style.cssText = 'margin:0;padding:14px;background:#0d1117;color:#e6edf3;font:13px/1.5 Consolas,monospace;white-space:pre-wrap';
-    document.body.prepend(box);
-  }, note);
-  await page.screenshot({ path: `screenshots/${name}.png`, fullPage: true });
-  await page.evaluate(() => document.getElementById('shot-note')?.remove());
+  await page.getByRole('region', { name: 'Bảng tin' }).evaluate((el) => el.scrollIntoView());
+  await page.screenshot({ path: `screenshots/${name}.png` });
 }
-const NOTE = 'Playwright trên app thật; API, Cloudinary, đăng nhập được giả lập.';
 
 let problems: string[];
 test.beforeEach(({ page }) => {
@@ -122,8 +114,7 @@ test('mất mạng: bài vào hàng đợi với nhãn Pending Sync; có mạng 
   const id = stored[0]!.clientRequestId;
   const axe = await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa', 'wcag21aa', 'wcag22aa']).analyze();
   expect(axe.violations).toEqual([]);
-  await shot(page, '01-pending-sync', `${NOTE}\nTrình duyệt đang OFFLINE (context.setOffline). Bài hiện nhãn "Pending Sync".`);
-  await shot(page, '02-indexeddb', `${NOTE}\nIndexedDB > lab6-offline > drafts, đọc trực tiếp từ trang bằng script (không phải ảnh DevTools):\n${JSON.stringify(stored, null, 2)}`);
+  await shot(page, '01-pending-sync');
 
   await goOnline(context, fake);
   await expect(page.getByText('Pending Sync')).toHaveCount(0);
@@ -131,7 +122,7 @@ test('mất mạng: bài vào hàng đợi với nhãn Pending Sync; có mạng 
   expect(fake.postRequests).toEqual([id]);
   expect(fake.posts).toHaveLength(1);
   await expect.poll(async () => (await drafts(page)).length).toBe(0);
-  await shot(page, '03-da-gui-lai', `${NOTE}\nBật mạng lại (sự kiện online). Server giả nhận ${fake.posts.length} bản ghi, clientRequestId = ${fake.posts[0]!.clientRequestId}\nHàng đợi IndexedDB còn ${(await drafts(page)).length} bài; bảng tin có ${await feed(page).count()} thẻ.`);
+  await shot(page, '03-da-gui-lai');
 });
 
 test('server đã lưu nhưng mất phản hồi: gửi lại không tạo bài trùng', async ({ page, context }) => {
