@@ -1,0 +1,33 @@
+<!doctype html>
+<!-- HW2 fixture: a small page with deliberate WCAG 2.2 AA problems for the QA agent to find and fix.
+     npm run sandbox copies it to .sandbox/broken-page/, which is the only folder the patch tool may write. -->
+<html>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <style>
+      body { font-family: system-ui, sans-serif; margin: 2rem; background: #ffffff; }
+      .hint { color: #aaaaaa; }
+      .card { border: 1px solid #dddddd; padding: 1rem; margin-bottom: 1rem; }
+      /* Targets are kept at 44px so WCAG 2.5.8 (target size) is not one of the planted problems. */
+      button, input { min-height: 44px; min-width: 44px; }
+    </style>
+  </head>
+  <body>
+    <header>
+      <h1>Man Dan FC fan feed</h1>
+      <button class="icon-search"><svg width="16" height="16" aria-hidden="true"><circle cx="8" cy="8" r="6" /></svg></button>
+    </header>
+    <main>
+      <h3>Latest posts</h3>
+      <article class="card">
+        <img src="/images/stadium-night.jpg" width="320" height="180" />
+        <p class="hint">Posted 2 hours ago</p>
+      </article>
+      <form>
+        <input type="email" name="email" />
+        <button type="submit">Subscribe</button>
+      </form>
+    </main>
+  </body>
+</html>
