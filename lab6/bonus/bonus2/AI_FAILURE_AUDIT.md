@@ -58,5 +58,5 @@ Ba mục dưới là lỗi thật gặp khi dựng dự án này cùng Claude. H
 - **Nguyên nhân:** quyền sở hữu bản nháp không được ràng buộc xuyên suốt sign/upload/post; cleanup effect không hủy vòng flush cũ.
 - **Sửa:** bắt buộc draft.uid ở mỗi request, giữ đối tượng user khi lấy token, kiểm lại sau await và trước upload; flush dừng khi UID thay đổi và không xóa bản nháp cũ. Busy được tách theo UID để tài khoản mới không bị khóa bởi vòng cũ.
 - **Kiểm chứng:** 4 unit regression cho đổi tài khoản trước sign, trong lúc lấy token, sau upload và luồng đúng; browser đổi u1→u2 giữa flush rồi quay lại u1 gửi đúng 1 bài đã qua ở Bonus 3. Pipeline từng package được chạy trước khi hoàn tất bài.
-- **Commit:** hash của commit `fix(lab6-bonus): bind offline draft submissions to their original account` được ghi ở commit tài liệu kế tiếp.
+- **Commit:** `d1c6577` (`fix(lab6-bonus): bind offline draft submissions to their original account`).
 - **Sai sót thao tác đã sửa:** lần copy unit fixture dùng đường dẫn tương đối từ cwd bonus3 nên không tìm thấy; đổi sang đường dẫn tuyệt đối, không có file nào bị ghi nhầm.
