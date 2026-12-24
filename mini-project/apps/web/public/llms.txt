@@ -20,7 +20,7 @@ Trang này đăng ký công cụ WebMCP qua `navigator.modelContext` khi trình 
 ## Trang
 
 - [Bảng tin](/): đăng ảnh, ký kiến nghị mẫu
-- [Hồ sơ cộng đồng](/ho-so): hồ sơ mẫu kèm kiến nghị
+- [Hồ sơ cộng đồng](/dossier): hồ sơ mẫu kèm kiến nghị
 - [Man Dan FC](/man-dan): chuỗi thua và khoảng cách tới đội áp chót
 - [Reels](/reels): video mẫu có phụ đề
 - [AI agent](/agent): trạng thái WebMCP

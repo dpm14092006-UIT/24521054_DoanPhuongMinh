@@ -5,7 +5,7 @@ import { env } from '../env';
 
 const LINKS = [
   { to: '/', label: 'Bảng tin' },
-  { to: '/ho-so', label: env.VITE_TRACK_A_TITLE },
+  { to: '/dossier', label: env.VITE_TRACK_A_TITLE },
   { to: '/man-dan', label: 'Man Dan FC' },
   { to: '/reels', label: 'Reels' },
   { to: '/agent', label: 'AI agent' },

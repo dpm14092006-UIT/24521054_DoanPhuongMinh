@@ -6,7 +6,7 @@ import * as chromeLauncher from 'chrome-launcher';
 import lighthouse from 'lighthouse';
 
 const BASE = process.env.BASE_URL ?? 'http://localhost:4173';
-const ROUTES = ['/', '/ho-so', '/ho-so/ho-so-mau-1', '/man-dan', '/reels', '/agent'];
+const ROUTES = ['/', '/dossier', '/dossier/ho-so-mau-1', '/man-dan', '/reels', '/agent'];
 const MIN_A11Y = 95;
 
 await mkdir('lighthouse-report', { recursive: true });

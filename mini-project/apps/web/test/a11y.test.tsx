@@ -53,8 +53,8 @@ async function audit(path: string, heading: RegExp) {
 describe('axe WCAG 2.2 AA trên từng trang (jsdom)', () => {
   it.each([
     ['/', /S3T Pulse/],
-    ['/ho-so', /Hồ sơ cộng đồng/],
-    ['/ho-so/ho-so-mau-1', /Hồ sơ mẫu 1/],
+    ['/dossier', /Hồ sơ cộng đồng/],
+    ['/dossier/ho-so-mau-1', /Hồ sơ mẫu 1/],
     ['/man-dan', /Man Dan Crisis Tracker/],
     ['/reels', /Reels/],
     ['/agent', /AI agent và WebMCP/],

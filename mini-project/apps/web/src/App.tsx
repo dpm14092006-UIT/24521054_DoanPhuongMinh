@@ -20,8 +20,8 @@ export const routes: RouteObject[] = [
     element: <Layout />,
     children: [
       { index: true, element: <HomePage /> },
-      { path: 'ho-so', element: <DossierListPage /> },
-      { path: 'ho-so/:id', element: <DossierDetailPage /> },
+      { path: 'dossier', element: <DossierListPage /> },
+      { path: 'dossier/:id', element: <DossierDetailPage /> },
       { path: 'man-dan', element: <ManDanPage /> },
       { path: 'reels', element: <ReelsPage /> },
       { path: 'agent', element: <AgentPage /> },

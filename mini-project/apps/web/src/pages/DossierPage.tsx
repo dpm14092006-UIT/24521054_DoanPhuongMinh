@@ -29,7 +29,7 @@ export function DossierListPage() {
         {list?.map((d) => (
           <li key={d._id} className="card">
             <h2>
-              <Link to={`/ho-so/${d._id}`}>{d.title}</Link>
+              <Link to={`/dossier/${d._id}`}>{d.title}</Link>
             </h2>
             <p>{d.summary}</p>
           </li>
@@ -56,7 +56,7 @@ export function DossierDetailPage() {
   return (
     <>
       <nav aria-label="Đường dẫn">
-        <Link to="/ho-so">{env.VITE_TRACK_A_TITLE}</Link>
+        <Link to="/dossier">{env.VITE_TRACK_A_TITLE}</Link>
       </nav>
       <h1>{dossier.title}</h1>
       {dossier.isSample && <SampleNotice />}
