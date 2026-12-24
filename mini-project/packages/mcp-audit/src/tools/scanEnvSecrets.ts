@@ -1,4 +1,5 @@
 import type { McpServer } from '@modelcontextprotocol/server';
+import { execFile } from 'node:child_process';
 import { readFile } from 'node:fs/promises';
 import path from 'node:path';
 import { z } from 'zod';
@@ -16,10 +17,33 @@ export const SECRET_PATTERNS: ReadonlyArray<{ kind: string; re: RegExp }> = [
 const Finding = z.object({ file: z.string(), line: z.number().int(), kind: z.string() });
 const Output = z.object({ scanned: z.number().int(), findings: z.array(Finding) });
 
+const ENV_FILE = /^\.env(\..+)?$/;
+const SAFE_ENV = /\.(example|stub|e2e)$/;
+const TEXT_EXTS = ['.ts', '.tsx', '.js', '.mjs', '.json', '.env', '.yml', '.yaml', '.md', '.example', '.pem', '.txt'];
+
+/** File mà git sẽ bỏ qua (đã nằm trong .gitignore). Ngoài repo git thì coi như không có. */
+function gitIgnored(dir: string, files: readonly string[]): Promise<Set<string>> {
+  const rel = files.map((f) => path.relative(dir, f).split(path.sep).join('/'));
+  return new Promise((resolve) => {
+    const child = execFile('git', ['check-ignore', '--stdin', '-z'], { cwd: dir }, (_err, stdout) => {
+      resolve(new Set(stdout.split('\0').filter(Boolean).map((r) => path.resolve(dir, r))));
+    });
+    child.stdin?.end(rel.join('\0'));
+  });
+}
+
 export async function scanSecrets(dir: string) {
-  const files = await listFiles(dir, ['.ts', '.tsx', '.js', '.mjs', '.json', '.env', '.yml', '.yaml', '.md', '.example']);
+  const all = await listFiles(dir, ['']);
+  const candidates = all.filter((f) => ENV_FILE.test(path.basename(f)) || TEXT_EXTS.some((e) => f.endsWith(e)));
+  // .env thật đã được .gitignore chặn là đúng cách dùng; chỉ báo thứ CÓ THỂ bị commit.
+  const ignored = await gitIgnored(dir, candidates);
+  const files = candidates.filter((f) => !ignored.has(path.resolve(f)));
   const findings: z.infer<typeof Finding>[] = [];
   for (const file of files) {
+    const name = path.basename(file);
+    if (ENV_FILE.test(name) && !SAFE_ENV.test(name)) {
+      findings.push({ file: path.relative(dir, file), line: 1, kind: 'env-file-not-ignored' });
+    }
     const lines = (await readFile(file, 'utf8')).split('\n');
     lines.forEach((text, i) => {
       for (const p of SECRET_PATTERNS) {

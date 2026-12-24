@@ -1,4 +1,5 @@
 import { Client } from '@modelcontextprotocol/client';
+import { execFileSync } from 'node:child_process';
 import { mkdtemp, mkdir, readdir, readFile, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
@@ -26,8 +27,17 @@ beforeAll(async () => {
 describe('công cụ đọc', () => {
   it('scan_env_secrets tìm được khoá giả, không trả về giá trị khoá', async () => {
     const r = await scanSecrets(bad);
-    expect(r.findings.map((f) => f.kind).sort()).toEqual(['google-api-key', 'mongodb-uri-with-password']);
+    expect(r.findings.map((f) => f.kind).sort()).toEqual(['env-file-not-ignored', 'google-api-key', 'mongodb-uri-with-password']);
     expect(JSON.stringify(r)).not.toContain('XXXXXXXX');
+  });
+  it('.env đã nằm trong .gitignore thì bỏ qua, .env.local chưa chặn thì báo', async () => {
+    const dir = await mkdtemp(path.join(tmpdir(), 's3t-git-'));
+    execFileSync('git', ['init', '-q'], { cwd: dir });
+    await writeFile(path.join(dir, '.gitignore'), '.env\n');
+    await writeFile(path.join(dir, '.env'), 'MONGODB_URI=mongodb+srv://' + 'user:pass' + '@cluster0.example.net/db\n');
+    await writeFile(path.join(dir, '.env.local'), 'A=1\n');
+    const r = await scanSecrets(dir);
+    expect(r.findings).toEqual([{ file: '.env.local', line: 1, kind: 'env-file-not-ignored' }]);
   });
   it('repo S3T Pulse không có khoá bị lộ', async () => {
     expect((await scanSecrets(PROJECT_ROOT)).findings).toEqual([]);
