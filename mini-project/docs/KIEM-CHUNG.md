@@ -29,8 +29,8 @@ Chạy trên Windows 11, Node.js, ngày 25/12/2026.
 
 ## Chưa kiểm được
 
-- Đăng nhập Google thật, tải ảnh thật lên Cloudinary, realtime qua Pusher: cần điền `CLOUDINARY_API_SECRET` và
-  `PUSHER_SECRET` (HUONG-DAN.md, mục 3.2). Lần thử `dev:memory` dùng một secret giả cho Cloudinary.
+- Đăng nhập Google thật, tải ảnh thật lên Cloudinary và bài tự hiện qua Pusher trên trình duyệt: chưa thử. Khoá đã
+  đủ; API Cloudinary và Pusher nhận khoá (HTTP 200).
 - Sentry: chưa có DSN.
 - QA agent với model thật: chưa có API key; test dùng `MockLanguageModelV4`.
 - WebMCP trong trình duyệt hỗ trợ sẵn: chỉ kiểm bằng test.
