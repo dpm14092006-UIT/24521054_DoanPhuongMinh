@@ -44,3 +44,10 @@ Ba mục dưới là lỗi thật gặp khi dựng dự án này cùng Claude. H
 - **Nguyên nhân:**
 - **Cách sửa đã kiểm chứng:**
 - **Commit:**
+
+## 6. Lỗi khi kiểm tra tích hợp và chạy hai bonus cùng lúc (24/12/2026)
+- **Prompt:** kiểm tra tiếp Bonus 1 và Bonus 2, commit từng bước, dùng database thật.
+- **Output sai:** chạy hai bộ Playwright cùng cổng 4173/4174; chạy npm từ repo root không có package.json; staging bằng đường dẫn lặp `lab6/bonus/bonus2` khi cwd đã ở đó; dùng `describe.sequential` và `stream.cursor.tryNext()` không có trong type API đang cài.
+- **Nguyên nhân:** chưa đối chiếu cổng, cwd và API cục bộ trước khi chạy.
+- **Cách sửa đã kiểm chứng:** chạy Bonus 2 ở 4273/4274; stage từ repo root; dùng describe mặc định tuần tự và chờ commandSucceeded aggregate của MongoDB với monitorCommands. Sáu test tích hợp thật đã qua, typecheck và lint sạch.
+- **Commit:** `5087bef` (kiểm tra tích hợp); sửa cwd và cổng ở lệnh chạy, không đổi production code.

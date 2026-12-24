@@ -8,8 +8,8 @@ Cộng dồn trên Bonus 1. Người dùng, vai trò và nhật ký kiểm duy�
 - [x] `POST /api/v2/moderation/:postId` chỉ cho moderator: `apps/api/src/routes/moderation.ts`
 - [x] Index `createdAt`, chống trùng bằng `clientRequestId`, Change Stream đẩy `fullDocument` sang Pusher
 - [x] (Không bắt buộc) Sliding window bằng `INCR` + `EXPIRE` cho `/api/v2/media/sign`: `middleware/rateLimit.ts`
-- [ ] Chạy migration và trigger trên PostgreSQL thật
-- [ ] Thử giới hạn trên Redis thật
+- [x] Chạy migration và trigger trên PostgreSQL 17 thật (Docker local)
+- [x] Thử giới hạn trên Redis 7 thật: 10 lần 200, lần 11 trả 429
 - [ ] Ảnh minh chứng (chỉ để trên máy, trong `screenshots/`, không commit)
 
 ## Đã kiểm tra được đến đâu
@@ -19,9 +19,9 @@ Cộng dồn trên Bonus 1. Người dùng, vai trò và nhật ký kiểm duy�
 | Change Stream, lọc bài bị `reject` | script chạy tay | MongoDB 7.0 thật trên máy (replica set), Pusher giả lập |
 | Redis mất kết nối thì yêu cầu vẫn đi tiếp | Vitest | không có Redis |
 | Nhãn "đã xác minh" | Playwright | API giả lập |
-| Migration, trigger, `npm run grant` | **chưa chạy** | chưa có PostgreSQL |
+| Migration, trigger UPDATE/DELETE/TRUNCATE, grant CLI, RBAC 401/403/201 | 6 test tích hợp thật | PostgreSQL 17 + MongoDB 8 + Redis 7 |
 
-Slide ghi MongoDB 8; máy này mới thử với 7.0.
+Đã kiểm tra thêm với MongoDB 8 replica set thật trong Docker ngày 24/12/2026. Firebase và Pusher trong test tích hợp vẫn giả lập.
 
 ## Cài đặt
 1. Tạo project Neon, lấy chuỗi kết nối **direct** (không phải pooled). Redis: Upstash, chuỗi `rediss://`.
@@ -47,3 +47,19 @@ npm run lint
 npm run test
 npx playwright test
 ```
+
+## Chạy lại kiểm tra tích hợp local
+
+```powershell
+docker compose up -d --wait
+docker compose exec -T mongo mongosh --port 57017 --quiet --eval 'rs.initiate({_id:"lab6",members:[{_id:0,host:"localhost:57017"}]})'
+$env:DATABASE_URL='postgresql://postgres@127.0.0.1:55432/lab6_bonus2_test'
+npm run db:deploy -w apps/api
+npm run test:integration
+```
+
+Chỉ initiate replica set lần đầu. Bộ test dùng cổng riêng, database `_test`, tạo dữ liệu có UUID, không cần tài khoản cloud. Container PostgreSQL dùng trust trong môi trường học local và chỉ publish trên 127.0.0.1. Các service này không phải cấu hình deploy production. Test chứng minh cả đường HTTP thật, role thật, chống trùng 4 request đồng thời, trigger bất biến và production Change Stream; chỉ xác thực Firebase và giao nhận Pusher được giả lập. Không có ảnh Atlas hay upload Cloudinary thật khi chưa có tài khoản.
+
+## Ảnh minh chứng local
+
+Các file riêng trong `screenshots/`: 01 kết quả sáu test database thật; 02 quan hệ users/roles; 03 moderation log; 04 PostgreSQL từ chối sửa nhật ký; 05 MongoDB 8 không có document trùng; 06 quota Redis và TTL; 07 danh sách container. Ảnh log là ảnh trình duyệt mở nguyên văn stdout/stderr, không ghép ảnh và không chèn chữ. Các ảnh này không được commit/push. Bộ test có mô phỏng Firebase/Pusher như bảng mô tả, không phải bằng chứng dịch vụ cloud thật.

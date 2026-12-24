@@ -67,3 +67,11 @@ Cần điền `.env` theo `.env.example` trong `apps/api` và `apps/web`.
 `npm run typecheck && npm run lint && npm run test && npm run e2e`
 
 Dữ liệu Man Dan FC trong `apps/web/public/mandan.json` là dữ liệu minh họa.
+
+## Kiểm chứng bổ sung ngày 24/12/2026
+
+- Typecheck, lint, 43 unit test và 10 Playwright đều qua.
+- `npm run test:integration`: chạy Express + MongoDB 8 thật; 4 request đồng thời trả 201/200/200/200, gửi lại trả cùng ID và database còn đúng 1 document. Firebase identity được giả lập, URL Cloudinary là dữ liệu test; không thực hiện upload cloud.
+- Ảnh `screenshots/04-mongo8-idempotency-local.png` là ảnh chụp nguyên văn kết quả test trong trình duyệt. Đây là bằng chứng MongoDB local, **không phải MongoDB Atlas**.
+- Ảnh 01/03 đã chụp lại từ giao diện, ảnh 02 là DevTools IndexedDB có sẵn. Tất cả ảnh ở máy và bị gitignore theo yêu cầu người dùng; các link ảnh chỉ mở được trong bản local, không hiển thị trên GitHub.
+- MongoDB local dùng service `mongo` ở `../bonus2/compose.yaml`; chạy `docker compose up -d --wait` từ bonus2 và initiate replica set theo README Bonus 2 trước khi chạy test tích hợp.
