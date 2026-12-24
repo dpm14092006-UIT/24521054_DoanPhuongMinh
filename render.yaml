@@ -1,0 +1,26 @@
+# Render Blueprint cho API của mini-project (Change Streams cần server chạy liên tục).
+# Secret để sync: false, điền trên dashboard Render, không nằm trong repo.
+services:
+  - type: web
+    name: s3t-pulse-api
+    runtime: node
+    plan: free
+    region: singapore
+    rootDir: mini-project
+    buildCommand: npm ci --include=dev
+    startCommand: npm run start:prod -w apps/api
+    healthCheckPath: /api/v2/health
+    envVars:
+      - { key: NODE_VERSION, value: '22' }
+      - { key: NODE_ENV, value: production }
+      - { key: AUTH_MODE, value: firebase }
+      - { key: MONGODB_URI, sync: false }
+      - { key: CORS_ORIGINS, sync: false }
+      - { key: FIREBASE_PROJECT_ID, sync: false }
+      - { key: CLOUDINARY_CLOUD_NAME, sync: false }
+      - { key: CLOUDINARY_API_KEY, sync: false }
+      - { key: CLOUDINARY_API_SECRET, sync: false }
+      - { key: PUSHER_APP_ID, sync: false }
+      - { key: PUSHER_KEY, sync: false }
+      - { key: PUSHER_SECRET, sync: false }
+      - { key: PUSHER_CLUSTER, sync: false }

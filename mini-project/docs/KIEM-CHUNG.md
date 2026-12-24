@@ -35,10 +35,16 @@ Chạy trên Windows 11, Node.js, ngày 25/12/2026.
 - QA agent với model thật: chưa có API key; test dùng `MockLanguageModelV4`.
 - WebMCP trong trình duyệt hỗ trợ sẵn: chỉ kiểm bằng test.
 - Deploy lên staging: chưa làm.
-- GitHub Actions: xem tab Actions sau khi push.
+- GitHub Actions: xem mục cuối trang.
 
 ## Độ ổn định
 
 Máy chạy thử có lúc còn rất ít bộ nhớ (WSL chiếm phần lớn). Khi đó Vite, Node, `mongod`, một lượt Lighthouse, một test
 axe trên `/reels` và một lượt Playwright MCP từng lỗi vì hết bộ nhớ hoặc quá giờ, và đạt khi chạy lại. Công cụ MCP
 `measure_web_vitals` thất bại một lần với `ERR_INSUFFICIENT_RESOURCES` và chưa được thử lại.
+
+## GitHub Actions
+
+Lượt đầu (commit step 24) đỏ ở bước `npm test`; log cần đăng nhập mới xem được nên chưa rõ test nào lỗi. Lượt sau
+(step 25, chỉ thêm việc in lỗi ra annotation) đạt cả 4 job. Vì không sửa test nào, coi lỗi đầu là chập chờn chưa rõ
+nguyên nhân.

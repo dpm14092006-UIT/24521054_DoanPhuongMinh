@@ -8,6 +8,7 @@
     "dev:local": "tsx src/devLocal.ts",
     "dev:memory": "tsx --env-file=.env src/devMemory.ts",
     "start": "tsx --env-file=.env src/server.ts",
+    "start:prod": "tsx src/server.ts",
     "typecheck": "tsc -p tsconfig.json"
   },
   "devDependencies": {
