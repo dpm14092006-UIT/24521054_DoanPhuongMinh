@@ -1,0 +1,29 @@
+import cors from 'cors';
+import express, { type ErrorRequestHandler } from 'express';
+import multer from 'multer';
+import { ZodError } from 'zod';
+import { mediaRouter } from './routes/media';
+import { postsRouter } from './routes/posts';
+
+export const app = express();
+app.use(cors({ origin: process.env.WEB_ORIGIN ?? 'http://localhost:5173' }));
+app.use(express.json({ limit: '20kb' }));
+
+app.get('/api/health', (_req, res) => {
+  res.json({ ok: true });
+});
+app.use('/api/v2/media', mediaRouter);
+app.use('/api/v2/posts', postsRouter);
+
+// Express 5 tự đẩy lỗi của hàm async về đây, không cần try/catch ở từng route.
+const onError: ErrorRequestHandler = (err, _req, res, next) => {
+  if (res.headersSent) return next(err);
+  if (err instanceof ZodError) {
+    res.status(400).json({ error: 'Dữ liệu không hợp lệ', issues: err.issues });
+    return;
+  }
+  const status = err instanceof multer.MulterError ? 400 : Number(err?.status ?? 500);
+  if (status >= 500) console.error(err);
+  res.status(status).json({ error: status >= 500 ? 'Lỗi máy chủ' : String(err.message) });
+};
+app.use(onError);
