@@ -24,6 +24,13 @@ Ba mục dưới là lỗi thật gặp khi dựng dự án này cùng Claude. H
 - **Cách sửa đã kiểm chứng:** `if (res.headersSent) return next(err);`, ESLint hết lỗi.
 - **Commit:** _điền hash_
 
+## 4. Test offline ngắt mạng trước khi trang tải xong (24/12/2026)
+- **Prompt:** làm Bonus 1 (Optimistic UI, chống trùng, hàng đợi offline) và viết test.
+- **Output sai:** `await page.goto('/'); await goOffline(context, fake);`
+- **Nguyên nhân:** AI ngắt mạng khi bảng tin và `mandan.json` còn đang tải, nên trang hiện thêm 2 thông báo lỗi và test `getByRole('alert')` khớp nhiều phần tử.
+- **Cách sửa đã kiểm chứng:** hàm `open()` trong `tests/e2e/offline.spec.ts` đợi bảng tin và tracker hiện xong rồi mới ngắt mạng; 10/10 test Playwright qua.
+- **Commit:** _điền hash_
+
 ## Mẫu cho lỗi bạn tự gặp
 - **Prompt:**
 - **Output sai:**
